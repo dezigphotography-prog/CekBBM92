@@ -1,581 +1,95 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Check Ketersediaan BBM Oktan 92 - by dezig</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons CDN -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            -webkit-tap-highlight-color: transparent;
-            padding-bottom: env(safe-area-inset-bottom);
-        }
-
-        /* Header dengan dukungan notch iPhone 11 */
-        .safe-header {
-            padding-top: max(0.65rem, env(safe-area-inset-top));
-        }
-
-        /* Slider kompak */
-        input[type=range]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #dc2626;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-            cursor: pointer;
-        }
-        input[type=range]::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: #dc2626;
-            border: 2px solid #ffffff;
-            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-            cursor: pointer;
-        }
-
-        /* Animasi putar tombol refresh */
-        @keyframes spin-fast {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        .animate-spin-fast {
-            animation: spin-fast 0.6s linear infinite;
-        }
-
-        /* Sembunyikan scrollbar di baris horizontal */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Check Ketersediaan BBM Oktan 92</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-top {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #dc2626;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body class="text-gray-800 antialiased min-h-screen flex flex-col max-w-[430px] mx-auto bg-gray-100 shadow-xl">
+<body class="text-slate-800 antialiased">
 
-    <!-- 1. HEADER KOMPAK MERAH GRADIEN (red-700 ke red-600) -->
-    <header class="bg-gradient-to-r from-red-700 to-red-600 text-white shadow-md sticky top-0 z-30 safe-header">
-        <div class="px-3 pb-4 relative">
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <i data-lucide="fuel" class="w-5 h-5 text-white shrink-0"></i>
-                    <h1 class="text-[15px] font-extrabold leading-tight tracking-tight truncate">
-                        Check Ketersediaan BBM Oktan 92
-                    </h1>
-                </div>
+  <div class="max-w-md mx-auto min-h-screen bg-slate-100 shadow-lg flex flex-col">
 
-                <!-- Tombol Refresh ringkas di pojok kanan atas -->
-                <button id="btn-refresh" onclick="refreshData()" aria-label="Refresh lokasi dan data"
-                    class="shrink-0 bg-white/15 hover:bg-white/25 active:scale-95 transition-all border border-white/30 text-white rounded-lg px-2 py-1 flex items-center gap-1 text-[11px] font-semibold cursor-pointer">
-                    <i id="refresh-icon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                    <span>Refresh</span>
-                </button>
-            </div>
-
-            <!-- Baris sub-header: Tanggal hari ini & "by dezig" di pojok kanan bawah -->
-            <div class="flex items-center justify-between mt-1">
-                <span id="current-date" class="text-[10px] text-red-100 font-medium pl-6">
-                    Jumat, 18 Desember 2026
-                </span>
-                <span class="text-[10px] italic font-medium text-red-100/95 tracking-wide select-none">
-                    by dezig
-                </span>
-            </div>
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i data-lucide="fuel" class="w-5 h-5 shrink-0 text-red-100"></i>
+          <h1 class="text-base font-bold leading-tight truncate">Check Ketersediaan BBM Oktan 92</h1>
         </div>
+        <button
+          id="btnRefresh"
+          onclick="refreshData()"
+          class="shrink-0 flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-semibold px-2.5 py-1.5 rounded-full border border-white/25"
+          title="Perbarui lokasi & data SPBU"
+        >
+          <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Refresh</span>
+        </button>
+      </div>
+      <div class="flex items-end justify-between mt-1.5">
+        <p id="currentDate" class="text-[11px] text-red-100 font-medium"></p>
+        <span class="text-[11px] italic font-semibold text-red-100/95 tracking-wide">by dezig</span>
+      </div>
     </header>
 
-    <!-- KONTEN UTAMA PADAT -->
-    <main class="px-2.5 py-2 flex-1 space-y-2">
+    <!-- Main Content -->
+    <main class="flex-1 p-3 space-y-2.5 safe-bottom">
 
-        <!-- 2. BARIS INFO HARGA TERBARU SANGAT RINGKAS (Urutan: BP, SHELL, VIVO, PERTAMINA) -->
-        <section aria-label="Harga terbaru BBM Oktan 92" class="bg-white rounded-xl p-2 shadow-sm border border-gray-200/80">
-            <div class="flex items-center justify-between mb-1.5 px-0.5">
-                <span class="text-[10px] font-bold text-gray-700 flex items-center gap-1">
-                    <i data-lucide="tag" class="w-3 h-3 text-red-600"></i>
-                    Harga RON 92/L
-                </span>
-                <span class="text-[9px] text-gray-500">
-                    Ref: <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="underline text-red-600 font-medium">isibens.in</a> (12 Des 2026)
-                </span>
-            </div>
-
-            <div class="grid grid-cols-4 gap-1.5">
-                <!-- BP -->
-                <div class="bg-emerald-50/60 border border-emerald-100 border-t-2 border-t-emerald-600 rounded-lg px-1 py-1.5 text-center flex flex-col items-center">
-                    <div class="flex items-center justify-center gap-1">
-                        <!-- Mini Logo BP Helios -->
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <circle cx="16" cy="16" r="14" fill="#009900"/>
-                            <path d="M16 4L18.5 11.5L26 10L21.5 16L26 22L18.5 20.5L16 28L13.5 20.5L6 22L10.5 16L6 10L13.5 11.5L16 4Z" fill="#FFDD00"/>
-                            <path d="M16 9L17.6 13.4L22 12.5L19.2 16L22 19.5L17.6 18.6L16 23L14.4 18.6L10 19.5L12.8 16L10 12.5L14.4 13.4L16 9Z" fill="#FFFFFF"/>
-                            <circle cx="16" cy="16" r="3.5" fill="#FFDD00"/>
-                        </svg>
-                        <span class="text-[9px] font-extrabold text-emerald-800 leading-none">BP</span>
-                    </div>
-                    <div class="text-[8px] text-gray-500 truncate mt-0.5">BP 92</div>
-                    <div class="text-[11px] font-extrabold text-gray-900 mt-0.5 leading-tight">16.130</div>
-                    <div class="text-[8px] font-bold text-emerald-700 leading-none mt-0.5">Tersedia</div>
-                </div>
-
-                <!-- SHELL -->
-                <div class="bg-amber-50/60 border border-amber-200 border-t-2 border-t-amber-400 rounded-lg px-1 py-1.5 text-center opacity-90 flex flex-col items-center">
-                    <div class="flex items-center justify-center gap-1">
-                        <!-- Mini Logo Shell Pecten -->
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <path d="M16 4C9.5 4 4.5 8.8 4.5 15C4.5 19.5 7 23.2 10.5 25L12 27.5H20L21.5 25C25 23.2 27.5 19.5 27.5 15C27.5 8.8 22.5 4 16 4Z" fill="#FFD500" stroke="#DD1D21" stroke-width="2.2" stroke-linejoin="round"/>
-                            <path d="M16 6V24M11 8L14 24M21 8L18 24M7.5 12L12.5 23.5M24.5 12L19.5 23.5" stroke="#DD1D21" stroke-width="1.3" stroke-linecap="round"/>
-                        </svg>
-                        <span class="text-[9px] font-extrabold text-amber-900 leading-none">SHELL</span>
-                    </div>
-                    <div class="text-[8px] text-gray-500 truncate mt-0.5">Super</div>
-                    <div class="text-[11px] font-extrabold text-gray-400 mt-0.5 leading-tight">Rp 0</div>
-                    <div class="text-[8px] font-bold text-red-600 leading-none mt-0.5">Kosong</div>
-                </div>
-
-                <!-- VIVO -->
-                <div class="bg-blue-50/60 border border-blue-100 border-t-2 border-t-blue-600 rounded-lg px-1 py-1.5 text-center flex flex-col items-center">
-                    <div class="flex items-center justify-center gap-1">
-                        <!-- Mini Logo Vivo -->
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <rect x="2" y="2" width="28" height="28" rx="8" fill="#0066CC"/>
-                            <path d="M9 10L16 23L23 10H19L16 16.5L13 10H9Z" fill="#FFFFFF"/>
-                            <circle cx="16" cy="8.5" r="2" fill="#38BDF8"/>
-                        </svg>
-                        <span class="text-[9px] font-extrabold text-blue-800 leading-none">VIVO</span>
-                    </div>
-                    <div class="text-[8px] text-gray-500 truncate mt-0.5">Revvo 92</div>
-                    <div class="text-[11px] font-extrabold text-gray-900 mt-0.5 leading-tight">16.130</div>
-                    <div class="text-[8px] font-bold text-emerald-700 leading-none mt-0.5">Tersedia</div>
-                </div>
-
-                <!-- PERTAMINA -->
-                <div class="bg-red-50/60 border border-red-100 border-t-2 border-t-red-600 rounded-lg px-1 py-1.5 text-center flex flex-col items-center">
-                    <div class="flex items-center justify-center gap-0.5">
-                        <!-- Mini Logo Pertamina -->
-                        <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                            <path d="M16 4L24 11H18L10 4H16Z" fill="#009B4D"/>
-                            <path d="M11 12H25L19 19H12L11 12Z" fill="#006CB7"/>
-                            <path d="M7 20H18L14 28H5L7 20Z" fill="#ED1C24"/>
-                        </svg>
-                        <span class="text-[8.5px] font-extrabold text-red-700 leading-none tracking-tight">PERTAMINA</span>
-                    </div>
-                    <div class="text-[8px] text-gray-500 truncate mt-0.5">Pertamax</div>
-                    <div class="text-[11px] font-extrabold text-gray-900 mt-0.5 leading-tight">15.950</div>
-                    <div class="text-[8px] font-bold text-emerald-700 leading-none mt-0.5">Tersedia</div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. KONTROL LOKASI & FILTER DALAM SATU KARTU TIPIS -->
-        <section class="bg-white rounded-xl p-2 shadow-sm border border-gray-200/80 space-y-2">
-            <!-- Baris 1: Status GPS + Tombol Gunakan Lokasi -->
-            <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600 shrink-0"></i>
-                    <span id="location-text" class="text-[10px] font-medium text-gray-700 truncate">
-                        Pancoran, Jaksel (Default)
-                    </span>
-                </div>
-                <button onclick="detectLocation(renderSPBUList)"
-                    class="shrink-0 text-[10px] font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-md px-2 py-0.5 flex items-center gap-1 cursor-pointer">
-                    <i data-lucide="crosshair" class="w-3 h-3"></i>
-                    GPS
-                </button>
-            </div>
-
-            <!-- Baris 2: Slider Radius (1-20 km) + Filter Cepat (Semua | Tersedia) -->
-            <div class="flex items-center gap-2.5 pt-1 border-t border-gray-100">
-                <div class="flex-1 flex items-center gap-2">
-                    <input id="radius-slider" type="range" min="1" max="20" step="1" value="10"
-                        class="w-full h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer">
-                    <span class="text-[10px] font-extrabold text-red-600 whitespace-nowrap w-11 text-right">
-                        <span id="radius-value">10</span> km
-                    </span>
-                </div>
-
-                <!-- Pil Filter Cepat -->
-                <div class="flex bg-gray-100 p-0.5 rounded-lg shrink-0">
-                    <button id="filter-all" onclick="setStatusFilter('ALL')"
-                        class="px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-gray-900 shadow-sm cursor-pointer transition-all">
-                        Semua
-                    </button>
-                    <button id="filter-available" onclick="setStatusFilter('TERSEDIA')"
-                        class="px-2.5 py-0.5 rounded-md text-[10px] font-semibold text-gray-600 cursor-pointer transition-all">
-                        Tersedia
-                    </button>
-                </div>
-            </div>
-
-            <!-- Baris 3: Chip Filter Brand SPBU (Urutan: Semua, BP, SHELL, VIVO, PERTAMINA) -->
-            <div class="flex items-center gap-1 overflow-x-auto no-scrollbar pt-1 border-t border-gray-100" role="group" aria-label="Filter Brand SPBU">
-                <button id="brand-chip-ALL" onclick="setBrandFilter('ALL')"
-                    class="brand-chip shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-900 text-white border border-gray-900 shadow-sm cursor-pointer transition-all">
-                    Semua
-                </button>
-                <button id="brand-chip-BP-AKR" onclick="setBrandFilter('BP-AKR')"
-                    class="brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all flex items-center gap-1">
-                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <circle cx="16" cy="16" r="14" fill="#009900"/>
-                        <path d="M16 4L18.5 11.5L26 10L21.5 16L26 22L18.5 20.5L16 28L13.5 20.5L6 22L10.5 16L6 10L13.5 11.5L16 4Z" fill="#FFDD00"/>
-                        <circle cx="16" cy="16" r="4" fill="#FFFFFF"/>
-                    </svg>
-                    <span>BP</span>
-                </button>
-                <button id="brand-chip-Shell" onclick="setBrandFilter('Shell')"
-                    class="brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all flex items-center gap-1">
-                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <path d="M16 4C9.5 4 4.5 8.8 4.5 15C4.5 19.5 7 23.2 10.5 25L12 27.5H20L21.5 25C25 23.2 27.5 19.5 27.5 15C27.5 8.8 22.5 4 16 4Z" fill="#FFD500" stroke="#DD1D21" stroke-width="2.2" stroke-linejoin="round"/>
-                    </svg>
-                    <span>SHELL</span>
-                </button>
-                <button id="brand-chip-Vivo" onclick="setBrandFilter('Vivo')"
-                    class="brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all flex items-center gap-1">
-                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <rect x="2" y="2" width="28" height="28" rx="8" fill="#0066CC"/>
-                        <path d="M9 10L16 23L23 10H19L16 16.5L13 10H9Z" fill="#FFFFFF"/>
-                    </svg>
-                    <span>VIVO</span>
-                </button>
-                <button id="brand-chip-Pertamina" onclick="setBrandFilter('Pertamina')"
-                    class="brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all flex items-center gap-1">
-                    <svg class="w-3 h-3 shrink-0" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-                        <path d="M16 4L24 11H18L10 4H16Z" fill="#009B4D"/>
-                        <path d="M11 12H25L19 19H12L11 12Z" fill="#006CB7"/>
-                        <path d="M7 20H18L14 28H5L7 20Z" fill="#ED1C24"/>
-                    </svg>
-                    <span>PERTAMINA</span>
-                </button>
-            </div>
-        </section>
-
-        <!-- Ringkasan jumlah SPBU -->
-        <div class="flex items-center justify-between px-1">
-            <span id="results-summary" class="text-[10px] font-semibold text-gray-600">
-                Memuat SPBU...
-            </span>
-            <span id="last-updated-time" class="text-[9px] text-gray-400"></span>
+      <!-- Strip Harga Terbaru (isibens.in) -->
+      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1.5">
+            <i data-lucide="tag" class="w-3.5 h-3.5 text-red-600"></i>
+            <h2 class="text-xs font-bold text-slate-700">Harga RON 92/L</h2>
+          </div>
+          <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline decoration-slate-300">
+            Ref: isibens.in (12 Des 2026)
+          </a>
         </div>
+        <div id="priceStrip" class="grid grid-cols-4 gap-1.5"></div>
+      </section>
 
-        <!-- 4. DAFTAR SPBU SANGAT PADAT (ACCORDION PER BRAND, 2 BARIS PER KARTU) -->
-        <section id="spbu-container" class="space-y-2 pb-4">
-            <!-- Dirender oleh JavaScript -->
-        </section>
-
-    </main>
-
-    <script>
-        // Fallback koordinat: Pancoran, Jakarta Selatan
-        const DEFAULT_LOCATION = {
-            lat: -6.2415,
-            lng: 106.8423,
-            label: "Pancoran, Jaksel (Default)"
-        };
-
-        let userLocation = { ...DEFAULT_LOCATION };
-        let currentRadius = 10;
-        let currentStatusFilter = 'ALL'; // 'ALL' atau 'TERSEDIA'
-        let currentBrandFilter = 'ALL';  // 'ALL', 'BP-AKR', 'Shell', 'Vivo', 'Pertamina'
-
-        // Status buka/tutup accordion per brand (semua terbuka default agar langsung terlihat)
-        const expandedBrands = {
-            'BP-AKR': true,
-            'Shell': true,
-            'Vivo': true,
-            'Pertamina': true
-        };
-
-        // Logo vektor SVG inline khas masing-masing SPBU (ukuran 20px-22px untuk header accordion)
-        const BRAND_LOGOS = {
-            'BP-AKR': `
-                <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0 p-0.5">
-                    <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-label="Logo BP">
-                        <circle cx="16" cy="16" r="14" fill="#009900"/>
-                        <path d="M16 3.5L18.6 11.2L26.5 9.8L21.8 16L26.5 22.2L18.6 20.8L16 28.5L13.4 20.8L5.5 22.2L10.2 16L5.5 9.8L13.4 11.2L16 3.5Z" fill="#FFDD00"/>
-                        <path d="M16 8.5L17.7 13.3L22.5 12.4L19.5 16L22.5 19.6L17.7 18.7L16 23.5L14.3 18.7L9.5 19.6L12.5 16L9.5 12.4L14.3 13.3L16 8.5Z" fill="#FFFFFF"/>
-                        <circle cx="16" cy="16" r="3.4" fill="#FFDD00"/>
-                    </svg>
-                </div>`,
-            'Shell': `
-                <div class="w-6 h-6 rounded-full bg-white flex items-center justify-center shadow-sm shrink-0 p-0.5">
-                    <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-label="Logo Shell">
-                        <path d="M16 4C9.5 4 4.5 8.8 4.5 15C4.5 19.5 7 23.2 10.5 25L12 27.5H20L21.5 25C25 23.2 27.5 19.5 27.5 15C27.5 8.8 22.5 4 16 4Z" fill="#FFD500" stroke="#DD1D21" stroke-width="2.2" stroke-linejoin="round"/>
-                        <path d="M16 6V24M11 8L14 24M21 8L18 24M7.5 12L12.5 23.5M24.5 12L19.5 23.5" stroke="#DD1D21" stroke-width="1.35" stroke-linecap="round"/>
-                    </svg>
-                </div>`,
-            'Vivo': `
-                <div class="w-6 h-6 rounded-md bg-white flex items-center justify-center shadow-sm shrink-0 p-0.5">
-                    <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-label="Logo Vivo">
-                        <rect x="2" y="2" width="28" height="28" rx="7" fill="#0066CC"/>
-                        <path d="M8.5 10L16 23.5L23.5 10H19.2L16 16.5L12.8 10H8.5Z" fill="#FFFFFF"/>
-                        <circle cx="16" cy="8.2" r="2.2" fill="#38BDF8"/>
-                    </svg>
-                </div>`,
-            'Pertamina': `
-                <div class="w-6 h-6 rounded-md bg-white flex items-center justify-center shadow-sm shrink-0 p-0.5">
-                    <svg class="w-5 h-5" viewBox="0 0 32 32" fill="none" aria-label="Logo Pertamina">
-                        <path d="M16 3.5L25 11H18.2L10 3.5H16Z" fill="#009B4D"/>
-                        <path d="M11 12H25.5L19.5 19H12L11 12Z" fill="#006CB7"/>
-                        <path d="M6.8 20H18.2L14.2 28.5H4.5L6.8 20Z" fill="#ED1C24"/>
-                    </svg>
-                </div>`
-        };
-
-        const BRAND_CONFIG = {
-            'BP-AKR': { display: 'BP', product: 'BP 92', price: 16130, bg: 'bg-emerald-600', text: 'text-white', border: 'border-l-emerald-600', chipActive: 'bg-emerald-600 text-white border-emerald-600' },
-            'Shell': { display: 'SHELL', product: 'Super', price: 0, bg: 'bg-amber-400', text: 'text-gray-900', border: 'border-l-amber-400', chipActive: 'bg-amber-400 text-gray-900 border-amber-400' },
-            'Vivo': { display: 'VIVO', product: 'Revvo 92', price: 16130, bg: 'bg-blue-600', text: 'text-white', border: 'border-l-blue-600', chipActive: 'bg-blue-600 text-white border-blue-600' },
-            'Pertamina': { display: 'PERTAMINA', product: 'Pertamax', price: 15950, bg: 'bg-red-600', text: 'text-white', border: 'border-l-red-600', chipActive: 'bg-red-600 text-white border-red-600' }
-        };
-
-        // Data realistis SPBU di sekitar Pancoran, Jakarta Selatan (radius hingga 20 km)
-        const SPBU_DATA = [
-            // Pertamina
-            { id: 1, brand: 'Pertamina', name: 'Pertamina 31.127.01 MT Haryono', address: 'Jl. MT Haryono Kav. 10, Pancoran', lat: -6.2435, lng: 106.8468, status: 'Tersedia' },
-            { id: 2, brand: 'Pertamina', name: 'Pertamina 34.127.05 Tegal Parang', address: 'Jl. Mampang Prapatan No. 28, Jaksel', lat: -6.2489, lng: 106.8276, status: 'Tersedia' },
-            { id: 3, brand: 'Pertamina', name: 'Pertamina 31.128.02 Kalibata', address: 'Jl. Raya Kalibata No. 45, Pancoran', lat: -6.2562, lng: 106.8541, status: 'Tersedia' },
-            { id: 4, brand: 'Pertamina', name: 'Pertamina 31.129.02 Kuningan', address: 'Jl. HR Rasuna Said Kav. C-11', lat: -6.2215, lng: 106.8322, status: 'Tersedia' },
-            { id: 5, brand: 'Pertamina', name: 'Pertamina 34.136.02 Cawang', address: 'Jl. Dewi Sartika No. 190, Jaktim', lat: -6.2528, lng: 106.8669, status: 'Tersedia' },
-            { id: 6, brand: 'Pertamina', name: 'Pertamina 31.122.04 Fatmawati', address: 'Jl. RS Fatmawati No. 12, Cilandak', lat: -6.2865, lng: 106.7975, status: 'Kosong' },
-
-            // Vivo
-            { id: 7, brand: 'Vivo', name: 'Vivo Tendean', address: 'Jl. Kapten Tendean No. 32, Mampang', lat: -6.2402, lng: 106.8245, status: 'Tersedia' },
-            { id: 8, brand: 'Vivo', name: 'Vivo Kemang Timur', address: 'Jl. Kemang Timur No. 50, Jaksel', lat: -6.2692, lng: 106.8211, status: 'Tersedia' },
-            { id: 9, brand: 'Vivo', name: 'Vivo Pasar Minggu', address: 'Jl. Raya Pasar Minggu No. 99', lat: -6.2798, lng: 106.8449, status: 'Tersedia' },
-            { id: 10, brand: 'Vivo', name: 'Vivo Margonda Depok', address: 'Jl. Margonda Raya No. 310, Depok', lat: -6.3721, lng: 106.8315, status: 'Tersedia' },
-
-            // BP-AKR
-            { id: 11, brand: 'BP-AKR', name: 'BP Pancoran', address: 'Jl. Raya Pasar Minggu Km. 18', lat: -6.2518, lng: 106.8442, status: 'Tersedia' },
-            { id: 12, brand: 'BP-AKR', name: 'BP Tebet Timur', address: 'Jl. Tebet Timur Dalam Raya No. 11', lat: -6.2314, lng: 106.8548, status: 'Tersedia' },
-            { id: 13, brand: 'BP-AKR', name: 'BP Warung Buncit', address: 'Jl. Warung Buncit Raya No. 40', lat: -6.2735, lng: 106.8304, status: 'Tersedia' },
-            { id: 14, brand: 'BP-AKR', name: 'BP Senayan', address: 'Jl. Asia Afrika, Tanah Abang, Jakpus', lat: -6.2241, lng: 106.7995, status: 'Tersedia' },
-
-            // Shell (Kosong / Belum tersedia per 12 Des 2026)
-            { id: 15, brand: 'Shell', name: 'Shell Supomo 1', address: 'Jl. Prof. DR. Soepomo No. 41, Tebet', lat: -6.2351, lng: 106.8439, status: 'Kosong' },
-            { id: 16, brand: 'Shell', name: 'Shell MT Haryono', address: 'Jl. MT Haryono Kav. 21, Tebet', lat: -6.2442, lng: 106.8531, status: 'Kosong' },
-            { id: 17, brand: 'Shell', name: 'Shell Mampang Prapatan', address: 'Jl. Mampang Prapatan Raya No. 73', lat: -6.2512, lng: 106.8261, status: 'Kosong' },
-            { id: 18, brand: 'Shell', name: 'Shell Kemang Raya', address: 'Jl. Kemang Raya No. 62, Mampang', lat: -6.2654, lng: 106.8152, status: 'Kosong' }
-        ];
-
-        // Rumus Haversine (jarak dalam km)
-        function calculateDistance(lat1, lon1, lat2, lon2) {
-            const R = 6371;
-            const dLat = (lat2 - lat1) * Math.PI / 180;
-            const dLon = (lon2 - lon1) * Math.PI / 180;
-            const a =
-                Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                Math.sin(dLon / 2) * Math.sin(dLon / 2);
-            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-            return R * c;
-        }
-
-        function setFormattedDate() {
-            const now = new Date();
-            const options = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
-            document.getElementById('current-date').textContent = now.toLocaleDateString('id-ID', options);
-            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-            document.getElementById('last-updated-time').textContent = `Cek ${timeStr} WIB`;
-        }
-
-        function detectLocation(callback) {
-            const locText = document.getElementById('location-text');
-            locText.textContent = 'Mendeteksi GPS...';
-
-            if (!navigator.geolocation) {
-                userLocation = { ...DEFAULT_LOCATION };
-                locText.textContent = DEFAULT_LOCATION.label;
-                if (callback) callback();
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    userLocation = {
-                        lat: pos.coords.latitude,
-                        lng: pos.coords.longitude,
-                        label: `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`
-                    };
-                    locText.textContent = userLocation.label;
-                    if (callback) callback();
-                },
-                () => {
-                    userLocation = { ...DEFAULT_LOCATION };
-                    locText.textContent = DEFAULT_LOCATION.label;
-                    if (callback) callback();
-                },
-                { enableHighAccuracy: true, timeout: 5000, maximumAge: 60000 }
-            );
-        }
-
-        function setStatusFilter(status) {
-            currentStatusFilter = status;
-            const btnAll = document.getElementById('filter-all');
-            const btnAvail = document.getElementById('filter-available');
-
-            if (status === 'ALL') {
-                btnAll.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-gray-900 shadow-sm cursor-pointer transition-all';
-                btnAvail.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold text-gray-600 cursor-pointer transition-all';
-            } else {
-                btnAll.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-semibold text-gray-600 cursor-pointer transition-all';
-                btnAvail.className = 'px-2.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-emerald-700 shadow-sm cursor-pointer transition-all';
-            }
-            renderSPBUList();
-        }
-
-        function toggleBrand(brand) {
-            expandedBrands[brand] = !expandedBrands[brand];
-            renderSPBUList();
-        }
-
-        function setBrandFilter(brand) {
-            currentBrandFilter = brand;
-            const brands = ['ALL', 'BP-AKR', 'Shell', 'Vivo', 'Pertamina'];
-
-            brands.forEach(b => {
-                const el = document.getElementById(`brand-chip-${b}`);
-                if (!el) return;
-
-                if (b === brand) {
-                    if (b === 'ALL') {
-                        el.className = 'brand-chip shrink-0 px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-900 text-white border border-gray-900 shadow-sm cursor-pointer transition-all';
-                    } else {
-                        const activeStyle = BRAND_CONFIG[b].chipActive;
-                        el.className = `brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-bold ${activeStyle} border shadow-sm cursor-pointer transition-all flex items-center gap-1`;
-                    }
-                } else {
-                    if (b === 'ALL') {
-                        el.className = 'brand-chip shrink-0 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all';
-                    } else {
-                        el.className = 'brand-chip shrink-0 px-2 py-1 rounded-full text-[10px] font-semibold bg-gray-100 text-gray-700 border border-gray-200 cursor-pointer transition-all flex items-center gap-1';
-                    }
-                }
-            });
-
-            renderSPBUList();
-        }
-
-        function renderSPBUList() {
-            const container = document.getElementById('spbu-container');
-            const summary = document.getElementById('results-summary');
-
-            const filtered = SPBU_DATA
-                .map(s => ({ ...s, distance: calculateDistance(userLocation.lat, userLocation.lng, s.lat, s.lng) }))
-                .filter(s => s.distance <= currentRadius)
-                .filter(s => currentBrandFilter === 'ALL' ? true : s.brand === currentBrandFilter)
-                .filter(s => currentStatusFilter === 'ALL' ? true : s.status === 'Tersedia')
-                .sort((a, b) => a.distance - b.distance);
-
-            summary.textContent = `${filtered.length} SPBU dalam radius ${currentRadius} km`;
-
-            if (filtered.length === 0) {
-                container.innerHTML = `
-                    <div class="bg-white rounded-xl p-5 text-center border border-gray-200">
-                        <i data-lucide="map-pin-off" class="w-6 h-6 text-gray-300 mx-auto mb-1"></i>
-                        <p class="text-[11px] font-bold text-gray-700">Tidak ada SPBU ditemukan</p>
-                        <p class="text-[10px] text-gray-500">Ubah filter brand/status atau perbesar radius.</p>
-                    </div>`;
-                lucide.createIcons();
-                return;
-            }
-
-            // Urutan wajib: 1. BP, 2. SHELL, 3. VIVO, 4. PERTAMINA
-            const brandOrder = ['BP-AKR', 'Shell', 'Vivo', 'Pertamina'];
-            const grouped = { 'BP-AKR': [], 'Shell': [], 'Vivo': [], 'Pertamina': [] };
-            filtered.forEach(item => grouped[item.brand].push(item));
-
-            let html = '';
-            brandOrder.forEach(brand => {
-                const items = grouped[brand];
-                if (items.length === 0) return;
-
-                const cfg = BRAND_CONFIG[brand];
-                const logoHtml = BRAND_LOGOS[brand];
-                const isOpen = expandedBrands[brand];
-
-                html += `
-                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-                        <button onclick="toggleBrand('${brand}')" class="w-full ${cfg.bg} ${cfg.text} px-2.5 py-1.5 flex items-center justify-between cursor-pointer">
-                            <div class="flex items-center gap-2">
-                                ${logoHtml}
-                                <span class="text-xs font-extrabold tracking-wide">${cfg.display}</span>
-                                <span class="text-[10px] opacity-90">&bull; ${cfg.product}</span>
-                            </div>
-                            <div class="flex items-center gap-1.5">
-                                <span class="text-[10px] font-bold bg-black/15 px-1.5 py-0.5 rounded-full">${items.length}</span>
-                                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-3.5 h-3.5"></i>
-                            </div>
-                        </button>
-                        <div class="${isOpen ? 'divide-y divide-gray-100' : 'hidden'}">
-                `;
-
-                items.forEach(spbu => {
-                    const dist = spbu.distance.toFixed(1).replace('.', ',');
-                    const badge = spbu.status === 'Tersedia'
-                        ? `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Tersedia</span>`
-                        : `<span class="shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded bg-red-100 text-red-700">Kosong</span>`;
-
-                    // KARTU SPBU SANGAT PADAT: 2 BARIS KOMPAK
-                    html += `
-                        <div class="px-2.5 py-1.5 border-l-2 ${cfg.border} active:bg-gray-50">
-                            <!-- Baris 1: Nama SPBU + Jarak + Badge status -->
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[12px] font-bold text-gray-900 truncate flex-1">${spbu.name}</span>
-                                <div class="flex items-center gap-1.5 shrink-0">
-                                    <span class="text-[11px] font-extrabold text-gray-800">${dist} km</span>
-                                    ${badge}
-                                </div>
-                            </div>
-                            <!-- Baris 2: Alamat 1 baris truncate -->
-                            <div class="text-[10px] text-gray-500 truncate mt-0.5">${spbu.address}</div>
-                        </div>
-                    `;
-                });
-
-                html += `</div></div>`;
-            });
-
-            container.innerHTML = html;
-            lucide.createIcons();
-        }
-
-        function refreshData() {
-            const icon = document.getElementById('refresh-icon');
-            if (icon) icon.classList.add('animate-spin-fast');
-            setFormattedDate();
-            detectLocation(() => {
-                renderSPBUList();
-                setTimeout(() => {
-                    if (icon) icon.classList.remove('animate-spin-fast');
-                }, 500);
-            });
-        }
-
-        document.getElementById('radius-slider').addEventListener('input', (e) => {
-            currentRadius = parseInt(e.target.value, 10);
-            document.getElementById('radius-value').textContent = currentRadius;
-            renderSPBUList();
-        });
-
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            setFormattedDate();
-            detectLocation(renderSPBUList);
-        });
-    </script>
-</body>
-</html>
+      <!-- Kontrol Lokasi, Radius & Filter -->
+      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200/80 space-y-2.5">
+        <!-- Baris Lokasi -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600 shrink-0"></i>
+            <span id="locationText" class="text-[11px] font-medium text-slate-700 truncate">Mendeteksi lokasi GPS...</span>
+          </div>
+          <button
+            onclick="getLocation(true)"
+            class="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-red-600 bg-red-50 hover:bg
