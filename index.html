@@ -92,4 +92,497 @@
           </div>
           <button
             onclick="getLocation(true)"
-            class="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-red-600 bg-red-50 hover:bg
+            class="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-1 rounded-full active:scale-95 transition"
+          >
+            <i data-lucide="crosshair" class="w-3 h-3"></i>
+            <span>GPS</span>
+          </button>
+        </div>
+
+        <!-- Baris Slider Radius & Filter Status -->
+        <div class="flex items-center gap-2.5">
+          <input
+            id="radiusSlider"
+            type="range"
+            min="1"
+            max="20"
+            value="10"
+            class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
+          />
+          <span id="radiusLabel" class="text-xs font-bold text-red-600 w-11 text-right shrink-0">10 km</span>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg shrink-0 border border-slate-200">
+            <button id="statusAll" onclick="setStatusFilter('all')" class="text-[10px] font-semibold px-2 py-1 rounded-md bg-white text-slate-800 shadow-sm transition">Semua</button>
+            <button id="statusAvail" onclick="setStatusFilter('available')" class="text-[10px] font-semibold px-2 py-1 rounded-md text-slate-500 transition">Tersedia</button>
+          </div>
+        </div>
+
+        <!-- Baris Filter Brand SPBU -->
+        <div id="brandFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+      </section>
+
+      <!-- Info Jumlah & Waktu Cek -->
+      <div class="flex items-center justify-between px-1">
+        <p id="summaryText" class="text-[11px] font-semibold text-slate-600">Memuat data SPBU...</p>
+        <p id="lastChecked" class="text-[10px] text-slate-400"></p>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200/80 shadow-sm">
+        <div class="inline-block w-6 h-6 border-2 border-red-600 border-t-transparent rounded-full animate-spin mb-2"></div>
+        <p class="text-xs font-semibold text-slate-700">Mencari SPBU terdekat di sekitar Anda...</p>
+        <p class="text-[10px] text-slate-400 mt-0.5">Mengambil data lokasi real-time dari OpenStreetMap</p>
+      </div>
+
+      <!-- Daftar SPBU Dikelompokkan per Brand -->
+      <div id="spbuList" class="space-y-2.5"></div>
+
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200/80 shadow-sm">
+        <i data-lucide="map-pin-off" class="w-8 h-8 text-slate-300 mx-auto mb-2"></i>
+        <p class="text-xs font-bold text-slate-700">Tidak ada SPBU ditemukan</p>
+        <p id="emptySubtext" class="text-[11px] text-slate-400 mt-0.5">Ubah filter brand/status atau perbesar radius hingga 20 km.</p>
+      </div>
+
+      <!-- Catatan Kaki -->
+      <p class="text-[10px] text-center text-slate-400 pt-2 pb-1 px-2 leading-relaxed">
+        Titik SPBU diambil dinamis dari OpenStreetMap (seluruh Indonesia). Referensi harga RON 92 dari isibens.in (Jabodetabek, 12 Des 2026). Status stok bersifat estimasi/simulasi.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    // Urutan brand: BP -> SHELL -> VIVO -> PERTAMINA
+    const BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
+
+    // Referensi harga terbaru dari isibens.in (12 Desember 2026)
+    const BRAND_CONFIG = {
+      BP: {
+        name: "BP",
+        product: "BP 92",
+        price: 16130,
+        priceLabel: "16.130",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-emerald-700",
+        borderColor: "border-emerald-200",
+        badgeAvail: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        badgeEmpty: "bg-rose-50 text-rose-700 border-rose-200",
+        svg: `<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="11" fill="#007A33"/><path d="M12 3l1.8 4.8L19 6.5l-2.6 4.4L21 12l-4.6 1.1L19 17.5l-5.2-1.3L12 21l-1.8-4.8L5 17.5l2.6-4.4L3 12l4.6-1.1L5 6.5l5.2 1.3z" fill="#FFDE00"/><circle cx="12" cy="12" r="3.5" fill="#78BE20"/></svg>`
+      },
+      SHELL: {
+        name: "SHELL",
+        product: "Super",
+        price: 0,
+        priceLabel: "Rp 0",
+        statusDefault: "Kosong",
+        available: false,
+        headerBg: "bg-amber-500",
+        borderColor: "border-amber-200",
+        badgeAvail: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        badgeEmpty: "bg-rose-50 text-rose-700 border-rose-200",
+        svg: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3C6.8 3 3 7 3 11.8c0 3.2 1.8 5.6 4.2 6.8L8.5 21h7l1.3-2.4c2.4-1.2 4.2-3.6 4.2-6.8C21 7 17.2 3 12 3z" fill="#FBCE07" stroke="#DD1D21" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4.5v13M8.5 5.5l2.5 12M15.5 5.5L13 17.5M5.5 8.5l4.2 9M18.5 8.5l-4.2 9" stroke="#DD1D21" stroke-width="1.1" stroke-linecap="round"/></svg>`
+      },
+      VIVO: {
+        name: "VIVO",
+        product: "Revvo 92",
+        price: 16130,
+        priceLabel: "16.130",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-blue-600",
+        borderColor: "border-blue-200",
+        badgeAvail: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        badgeEmpty: "bg-rose-50 text-rose-700 border-rose-200",
+        svg: `<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0066CC"/><path d="M6.5 7.5L12 17.5l5.5-10h-3L12 12.6 9.5 7.5z" fill="#FFFFFF"/></svg>`
+      },
+      PERTAMINA: {
+        name: "PERTAMINA",
+        product: "Pertamax",
+        price: 15950,
+        priceLabel: "15.950",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-red-600",
+        borderColor: "border-red-200",
+        badgeAvail: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        badgeEmpty: "bg-rose-50 text-rose-700 border-rose-200",
+        svg: `<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M6 12.5h5.5l2.5 5.5H8.5z" fill="#006CB7"/><path d="M9.5 6.5h6l2.5 5.5h-6z" fill="#E31E24"/><path d="M13.5 14h5l-2 4h-5z" fill="#78BE20"/></svg>`
+      }
+    };
+
+    // State aplikasi
+    const FALLBACK_COORDS = { lat: -6.2415, lon: 106.8423, label: "Pancoran, Jakarta Selatan (Fallback)" };
+    let userCoords = { ...FALLBACK_COORDS };
+    let allStations = [];
+    let currentRadius = 10;
+    let statusFilter = "all"; // 'all' | 'available'
+    let brandFilter = "ALL";  // 'ALL' | 'BP' | 'SHELL' | 'VIVO' | 'PERTAMINA'
+    let expandedBrands = { BP: true, SHELL: true, VIVO: true, PERTAMINA: true };
+
+    // Multi-server Overpass API (OpenStreetMap)
+    const OVERPASS_ENDPOINTS = [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://lz4.overpass-api.de/api/interpreter"
+    ];
+
+    function initDate() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+      document.getElementById("currentDate").textContent = dateStr;
+    }
+
+    function updateLastChecked() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      }).replace(":", ".");
+      document.getElementById("lastChecked").textContent = `Cek ${timeStr} WIB`;
+    }
+
+    function renderPriceStrip() {
+      const el = document.getElementById("priceStrip");
+      el.innerHTML = BRAND_ORDER.map((key) => {
+        const b = BRAND_CONFIG[key];
+        const statusColor = b.available ? "text-emerald-600" : "text-rose-600";
+        return `
+          <button onclick="setBrandFilter('${key}')" class="text-center p-1.5 rounded-lg border ${b.borderColor} bg-slate-50/70 hover:bg-slate-100 active:scale-95 transition">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="w-3.5 h-3.5 shrink-0">${b.svg}</span>
+              <span class="text-[10px] font-bold text-slate-800 truncate">${b.name === 'PERTAMINA' ? 'PERTAMINA' : b.name}</span>
+            </div>
+            <div class="text-[9px] text-slate-500 leading-tight truncate">${b.product}</div>
+            <div class="text-[11px] font-extrabold text-slate-900 mt-0.5">${b.priceLabel}</div>
+            <div class="text-[9px] font-semibold ${statusColor}">${b.statusDefault}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function renderBrandFilters() {
+      const row = document.getElementById("brandFilterRow");
+      const allActive = brandFilter === "ALL";
+      let html = `
+        <button onclick="setBrandFilter('ALL')" class="shrink-0 text-[11px] font-semibold px-3 py-1.5 rounded-full border transition ${
+          allActive
+            ? "bg-slate-900 text-white border-slate-900"
+            : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"
+        }">Semua</button>
+      `;
+
+      html += BRAND_ORDER.map((key) => {
+        const b = BRAND_CONFIG[key];
+        const active = brandFilter === key;
+        return `
+          <button onclick="setBrandFilter('${key}')" class="shrink-0 flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1.5 rounded-full border transition ${
+            active
+              ? "bg-red-600 text-white border-red-600"
+              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+          }">
+            <span class="w-3.5 h-3.5 bg-white rounded-full p-[1px] shrink-0">${b.svg}</span>
+            <span>${b.name}</span>
+          </button>
+        `;
+      }).join("");
+
+      row.innerHTML = html;
+    }
+
+    function setBrandFilter(brand) {
+      brandFilter = brand;
+      renderBrandFilters();
+      renderStations();
+    }
+
+    function setStatusFilter(status) {
+      statusFilter = status;
+      const btnAll = document.getElementById("statusAll");
+      const btnAvail = document.getElementById("statusAvail");
+      if (status === "all") {
+        btnAll.className = "text-[10px] font-semibold px-2 py-1 rounded-md bg-white text-slate-800 shadow-sm transition";
+        btnAvail.className = "text-[10px] font-semibold px-2 py-1 rounded-md text-slate-500 transition";
+      } else {
+        btnAvail.className = "text-[10px] font-semibold px-2 py-1 rounded-md bg-white text-emerald-700 shadow-sm transition";
+        btnAll.className = "text-[10px] font-semibold px-2 py-1 rounded-md text-slate-500 transition";
+      }
+      renderStations();
+    }
+
+    function toggleBrandGroup(brand) {
+      expandedBrands[brand] = !expandedBrands[brand];
+      renderStations();
+    }
+
+    // Hitung jarak Haversine (km)
+    function haversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    // Deteksi brand SPBU dari tag OpenStreetMap
+    function detectBrand(tags = {}) {
+      const combined = `${tags.brand || ""} ${tags.operator || ""} ${tags.name || ""}`.toLowerCase();
+      if (combined.includes("shell")) return "SHELL";
+      if (combined.includes("vivo") || combined.includes("revvo")) return "VIVO";
+      if (combined.includes("bp") || combined.includes("bp-akr") || combined.includes("akr")) return "BP";
+      if (combined.includes("pertamina") || combined.includes("pertamax") || combined.includes("spbu")) return "PERTAMINA";
+      return "PERTAMINA"; // Default SPBU umum di Indonesia
+    }
+
+    // Ambil alamat singkat dari tag OSM
+    function formatAddress(tags = {}, lat, lon) {
+      const street = tags["addr:street"] || tags["addr:full"] || "";
+      const house = tags["addr:housenumber"] ? ` No. ${tags["addr:housenumber"]}` : "";
+      const suburb = tags["addr:suburb"] || tags["addr:village"] || tags["addr:district"] || "";
+      const city = tags["addr:city"] || "";
+
+      const parts = [];
+      if (street) parts.push(`${street}${house}`);
+      if (suburb) parts.push(suburb);
+      if (city && !suburb.toLowerCase().includes(city.toLowerCase())) parts.push(city);
+
+      if (parts.length > 0) return parts.join(", ");
+      return `Koord: ${lat.toFixed(4)}, ${lon.toFixed(4)}`;
+    }
+
+    // Estimasi ketersediaan stok stabil per ID SPBU berdasarkan referensi isibens.in
+    function estimateAvailability(brand, osmId) {
+      if (brand === "SHELL") return false; // Shell Super = Rp 0 / Kosong per 12 Des 2026
+      // Simulasi realistis: ~85% SPBU tersedia
+      return (osmId % 7) !== 0;
+    }
+
+    // Fetch data SPBU dari Overpass API (radius maks 20 km = 20000 m)
+    async function fetchStationsFromOSM(lat, lon) {
+      const loading = document.getElementById("loadingState");
+      const listEl = document.getElementById("spbuList");
+      const emptyEl = document.getElementById("emptyState");
+      const icon = document.getElementById("refreshIcon");
+
+      loading.classList.remove("hidden");
+      listEl.innerHTML = "";
+      emptyEl.classList.add("hidden");
+      icon.classList.add("animate-spin");
+
+      // Ambil selalu radius maksimum 20 km agar geser slider tidak perlu request ulang ke server
+      const query = `
+        [out:json][timeout:18];
+        (
+          node["amenity"="fuel"](around:20000,${lat},${lon});
+          way["amenity"="fuel"](around:20000,${lat},${lon});
+        );
+        out center tags;
+      `;
+
+      let fetchedElements = null;
+
+      for (const endpoint of OVERPASS_ENDPOINTS) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 14000);
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+            body: `data=${encodeURIComponent(query)}`,
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.elements)) {
+              fetchedElements = data.elements;
+              break;
+            }
+          }
+        } catch (err) {
+          console.warn(`Gagal mengambil dari ${endpoint}:`, err.message);
+        }
+      }
+
+      loading.classList.add("hidden");
+      icon.classList.remove("animate-spin");
+
+      if (!fetchedElements) {
+        allStations = [];
+        document.getElementById("emptySubtext").textContent = "Server OpenStreetMap sedang sibuk. Tekan tombol Refresh untuk mencoba lagi.";
+        renderStations();
+        return;
+      }
+
+      const seenNames = new Set();
+      allStations = fetchedElements
+        .map((el) => {
+          const sLat = el.lat ?? el.center?.lat;
+          const sLon = el.lon ?? el.center?.lon;
+          if (typeof sLat !== "number" || typeof sLon !== "number") return null;
+
+          const tags = el.tags || {};
+          const brand = detectBrand(tags);
+          const rawName = tags.name || tags.brand || `SPBU ${brand}`;
+          const distance = haversineKm(lat, lon, sLat, sLon);
+          const available = estimateAvailability(brand, el.id || 1);
+
+          return {
+            id: el.id,
+            name: rawName,
+            brand,
+            address: formatAddress(tags, sLat, sLon),
+            distance,
+            available,
+            lat: sLat,
+            lon: sLon
+          };
+        })
+        .filter((s) => {
+          if (!s) return false;
+          // Hindari duplikasi titik dengan nama & jarak sangat dekat
+          const key = `${s.brand}-${s.name.toLowerCase()}-${s.distance.toFixed(1)}`;
+          if (seenNames.has(key)) return false;
+          seenNames.add(key);
+          return true;
+        })
+        .sort((a, b) => a.distance - b.distance);
+
+      updateLastChecked();
+      renderStations();
+    }
+
+    function renderStations() {
+      const listEl = document.getElementById("spbuList");
+      const emptyEl = document.getElementById("emptyState");
+      const summaryEl = document.getElementById("summaryText");
+
+      const filtered = allStations.filter((s) => {
+        if (s.distance > currentRadius) return false;
+        if (brandFilter !== "ALL" && s.brand !== brandFilter) return false;
+        if (statusFilter === "available" && !s.available) return false;
+        return true;
+      });
+
+      summaryEl.textContent = `${filtered.length} SPBU dalam radius ${currentRadius} km`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      const htmlParts = [];
+      for (const brandKey of BRAND_ORDER) {
+        const items = filtered.filter((s) => s.brand === brandKey);
+        if (items.length === 0) continue;
+
+        const b = BRAND_CONFIG[brandKey];
+        const isOpen = expandedBrands[brandKey] !== false;
+
+        htmlParts.push(`
+          <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200/80">
+            <button
+              onclick="toggleBrandGroup('${brandKey}')"
+              class="w-full ${b.headerBg} text-white px-3 py-2 flex items-center justify-between active:opacity-90 transition"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 bg-white rounded-md p-[2px] shrink-0 shadow-sm">${b.svg}</span>
+                <span class="text-xs font-bold tracking-wide truncate">${b.name}</span>
+                <span class="text-[11px] text-white/85 font-medium truncate">• ${b.product}</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-bold bg-white/25 px-2 py-0.5 rounded-full">${items.length}</span>
+                <i data-lucide="${isOpen ? 'chevron-up' : 'chevron-down'}" class="w-4 h-4 text-white/90"></i>
+              </div>
+            </button>
+
+            ${isOpen ? `
+              <div class="divide-y divide-slate-100">
+                ${items.map((s) => {
+                  const badgeClass = s.available ? b.badgeAvail : b.badgeEmpty;
+                  const statusLabel = s.available ? "Tersedia" : "Kosong";
+                  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+                  return `
+                    <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 hover:bg-slate-50 active:bg-slate-100 transition">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800 truncate">${s.name}</span>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                          <span class="text-[11px] font-bold text-slate-700">${s.distance.toFixed(1).replace('.', ',')} km</span>
+                          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">${statusLabel}</span>
+                        </div>
+                      </div>
+                      <p class="text-[11px] text-slate-500 truncate mt-0.5">${s.address}</p>
+                    </a>
+                  `;
+                }).join("")}
+              </div>
+            ` : ""}
+          </div>
+        `);
+      }
+
+      listEl.innerHTML = htmlParts.join("");
+      lucide.createIcons();
+    }
+
+    function getLocation(forceRefetch = false) {
+      const locText = document.getElementById("locationText");
+      locText.textContent = "Mendeteksi lokasi GPS...";
+
+      if (!navigator.geolocation) {
+        userCoords = { ...FALLBACK_COORDS };
+        locText.textContent = userCoords.label;
+        fetchStationsFromOSM(userCoords.lat, userCoords.lon);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          userCoords = {
+            lat: pos.coords.latitude,
+            lon: pos.coords.longitude,
+            label: `GPS: ${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`
+          };
+          locText.textContent = userCoords.label;
+          fetchStationsFromOSM(userCoords.lat, userCoords.lon);
+        },
+        () => {
+          userCoords = { ...FALLBACK_COORDS };
+          locText.textContent = userCoords.label;
+          fetchStationsFromOSM(userCoords.lat, userCoords.lon);
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: forceRefetch ? 0 : 60000 }
+      );
+    }
+
+    function refreshData() {
+      getLocation(true);
+    }
+
+    // Event listener slider radius
+    document.getElementById("radiusSlider").addEventListener("input", (e) => {
+      currentRadius = Number(e.target.value);
+      document.getElementById("radiusLabel").textContent = `${currentRadius} km`;
+      renderStations();
+    });
+
+    // Inisialisasi awal
+    initDate();
+    renderPriceStrip();
+    renderBrandFilters();
+    lucide.createIcons();
+    getLocation(false);
+  </script>
+</body>
+</html>
