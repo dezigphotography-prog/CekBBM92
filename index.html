@@ -5,108 +5,92 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Check Ketersediaan BBM Oktan 92</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
-      background-color: #f3f4f6;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .safe-top {
-      padding-top: max(0.75rem, env(safe-area-inset-top));
-    }
-    .safe-bottom {
-      padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
-    }
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #dc2626;
-      border: 2px solid #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-    }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; }
+    .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
-
+<body class="text-slate-800">
   <div class="max-w-md mx-auto min-h-screen bg-slate-100 shadow-lg flex flex-col">
-
     <!-- Header -->
-    <header class="bg-gradient-to-r from-red-700 via-red-600 to-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <i data-lucide="fuel" class="w-5 h-5 shrink-0 text-red-100"></i>
-          <h1 class="text-base font-bold leading-tight truncate">Check Ketersediaan BBM Oktan 92</h1>
-        </div>
-        <button
-          id="btnRefresh"
-          onclick="refreshData()"
-          class="shrink-0 flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-semibold px-2.5 py-1.5 rounded-full border border-white/25"
-          title="Perbarui lokasi & data SPBU"
-        >
-          <i id="refreshIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Refresh</span>
-        </button>
+    <header class="bg-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <h1 class="text-base font-bold truncate">⛽ Check Ketersediaan BBM Oktan 92</h1>
+        <button onclick="getLocation(true)" class="shrink-0 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/25">↻ Refresh</button>
       </div>
-      <div class="flex items-end justify-between mt-1.5">
-        <p id="currentDate" class="text-[11px] text-red-100 font-medium"></p>
-        <span class="text-[11px] italic font-semibold text-red-100/95 tracking-wide">by dezig</span>
+      <div class="flex items-end justify-between mt-1">
+        <p id="currentDate" class="text-[11px] text-red-100"></p>
+        <span class="text-[11px] italic font-semibold text-red-100">by dezig</span>
       </div>
     </header>
 
-    <!-- Main Content -->
-    <main class="flex-1 p-3 space-y-2.5 safe-bottom">
-
-      <!-- Strip Harga Terbaru (isibens.in) -->
-      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200/80">
+    <main class="flex-1 p-3 space-y-2.5">
+      <!-- Harga -->
+      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-1.5">
-            <i data-lucide="tag" class="w-3.5 h-3.5 text-red-600"></i>
-            <h2 class="text-xs font-bold text-slate-700">Harga RON 92/L</h2>
-          </div>
-          <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline decoration-slate-300">
-            Ref: isibens.in (12 Des 2026)
-          </a>
+          <h2 class="text-xs font-bold text-slate-700">Harga RON 92/L</h2>
+          <a href="https://isibens.in/" target="_blank" class="text-[10px] text-slate-500 underline">Ref: isibens.in (12 Des 2026)</a>
         </div>
         <div id="priceStrip" class="grid grid-cols-4 gap-1.5"></div>
       </section>
 
-      <!-- Kontrol Lokasi, Radius & Filter -->
-      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200/80 space-y-2.5">
-        <!-- Baris Lokasi -->
+      <!-- Kontrol Lokasi & Filter -->
+      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-red-600 shrink-0"></i>
-            <span id="locationText" class="text-[11px] font-medium text-slate-700 truncate">Mendeteksi lokasi GPS...</span>
-          </div>
-          <button
-            onclick="getLocation(true)"
-            class="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-1 rounded-full active:scale-95 transition"
-          >
-            <i data-lucide="crosshair" class="w-3 h-3"></i>
-            <span>GPS</span>
-          </button>
+          <span id="locationText" class="text-[11px] font-medium text-slate-700 truncate">📍 Mendeteksi lokasi GPS...</span>
+          <button onclick="getLocation(true)" class="shrink-0 text-[10px] font-semibold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">GPS</button>
         </div>
 
-        <!-- Baris Slider Radius & Filter Status -->
         <div class="flex items-center gap-2.5">
-          <input
-            id="radiusSlider"
-            type="range"
-            min="1"
-            max="20"
-            value="10"
-            class="flex-1 h-1.5 bg-slate-200 rounded-lg appearance-none cursor-pointer"
-          />
-          <span id="radiusLabel" class="
+          <input id="radiusSlider" type="range" min="1" max="20" value="10" class="flex-1 accent-red-600" />
+          <span id="radiusLabel" class="text-xs font-bold text-red-600 w-11 text-right">10 km</span>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+            <button id="statusAll" onclick="setStatusFilter('all')" class="text-[10px] font-semibold px-2 py-1 rounded bg-white shadow-sm">Semua</button>
+            <button id="statusAvail" onclick="setStatusFilter('available')" class="text-[10px] font-semibold px-2 py-1 rounded text-slate-500">Tersedia</button>
+          </div>
+        </div>
+
+        <div id="brandFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+      </section>
+
+      <div class="flex items-center justify-between px-1">
+        <p id="summaryText" class="text-[11px] font-semibold text-slate-600">Memuat data...</p>
+        <p id="lastChecked" class="text-[10px] text-slate-400"></p>
+      </div>
+
+      <div id="spbuList" class="space-y-2.5"></div>
+
+      <div id="emptyState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200">
+        <p class="text-xs font-bold text-slate-700">Tidak ada SPBU ditemukan</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Ubah filter brand/status atau perbesar radius.</p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
+    const BRAND_CONFIG = {
+      BP: { name: "BP", product: "BP 92", priceLabel: "16.130", statusDefault: "Tersedia", available: true, headerBg: "bg-emerald-700", border: "border-emerald-200" },
+      SHELL: { name: "SHELL", product: "Super", priceLabel: "Rp 0", statusDefault: "Kosong", available: false, headerBg: "bg-amber-500", border: "border-amber-200" },
+      VIVO: { name: "VIVO", product: "Revvo 92", priceLabel: "16.130", statusDefault: "Tersedia", available: true, headerBg: "bg-blue-600", border: "border-blue-200" },
+      PERTAMINA: { name: "PERTAMINA", product: "Pertamax", priceLabel: "15.950", statusDefault: "Tersedia", available: true, headerBg: "bg-red-600", border: "border-red-200" }
+    };
+
+    const LOCAL_STATIONS = [
+      { id: 101, name: "BP K.H. Mas Mansyur", brand: "BP", address: "Jl. K.H. Mas Mansyur, Tanah Abang, Jakarta Pusat", lat: -6.2045, lon: 106.8142, available: true },
+      { id: 202, name: "Shell Thamrin", brand: "SHELL", address: "Jl. M.H. Thamrin, Jakarta Pusat", lat: -6.1924, lon: 106.8229, available: false },
+      { id: 302, name: "Vivo Cideng", brand: "VIVO", address: "Jl. Cideng Timur, Jakarta Pusat", lat: -6.1741, lon: 106.8104, available: true },
+      { id: 401, name: "Pertamina Benhil", brand: "PERTAMINA", address: "Jl. Bendungan Hilir, Tanah Abang, Jakarta Pusat", lat: -6.2121, lon: 106.8115, available: true },
+      { id: 102, name: "BP Tebet", brand: "BP", address: "Jl. Letjen M.T. Haryono, Tebet, Jakarta Selatan", lat: -6.2421, lon: 106.8492, available: true },
+      { id: 201, name: "Shell Gatot Subroto", brand: "SHELL", address: "Jl. Jend. Gatot Subroto, Jakarta Selatan", lat: -6.2361, lon: 106.8261, available: false },
+      { id: 301, name: "Vivo Pejaten", brand: "VIVO", address: "Jl. Warung Jati Barat, Pasar Minggu, Jakarta Selatan", lat: -6.2764, lon: 106.8299, available: true },
+      { id: 402, name: "Pertamina Tendean", brand: "PERTAMINA", address: "Jl. Kapten Tendean, Mampang, Jakarta Selatan", lat: -6.2405, lon: 106.8256, available: true },
+      { id: 103, name: "BP Margonda Depok", brand: "BP", address: "Jl. Margonda Raya, Depok", lat: -6.3755, lon: 106.8322, available: true },
+      { id: 203, name: "Shell Margonda Depok", brand: "SHELL", address: "Jl. Margonda Raya No. 320, Depok", lat: -6.3712, lon: 106.8335, available: false },
+      { id: 303, name: "Vivo Margonda Depok", brand: "VIVO", address: "Jl. Margonda Raya No. 310, Depok", lat: -6.3692, lon: 106.8342, available: true },
+      { id: 411, name: "Pertamina Margonda", brand: "PERTAMINA", address: "Jl. Margonda Raya, Beji, Depok", lat: -6.3652, lon: 106.8339, available: true },
+      { id: 105, name: "BP Kalimalang Bekasi", brand: "BP", address: "Jl. KH. Noer Ali, Bekasi", lat: -6.2485, lon: 106.9891, available: true },
+      { id: 204, name: "Shell Ahmad Yani Bekasi", brand: "SHELL", address: "Jl. Jend. Ahmad Yani, Bekasi Selatan", lat: -6.2442, lon: 106.9924, available: false },
+      {
