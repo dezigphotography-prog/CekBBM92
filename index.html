@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Check Ketersediaan BBM Oktan 92</title>
+  <title>Check Ketersediaan BBM Terdekat</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -24,7 +24,7 @@
     <!-- Header -->
     <header class="bg-gradient-to-r from-red-700 via-red-600 to-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
       <div class="flex items-center justify-between gap-2">
-        <h1 class="text-base font-bold leading-tight truncate">⛽ Check Ketersediaan BBM Oktan 92</h1>
+        <h1 class="text-base font-bold leading-tight truncate">⛽ Check Ketersediaan BBM Terdekat</h1>
         <button
           type="button"
           onclick="getLocation(true)"
@@ -42,15 +42,28 @@
     <!-- Main Content -->
     <main class="flex-1 p-3 space-y-2.5 safe-bottom">
 
-      <!-- Harga Terbaru (isibens.in) -->
-      <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="text-xs font-bold text-slate-700">Harga RON 92/L</h2>
+      <!-- Tabel Harga Ringkas (isibens.in) -->
+      <section class="bg-white rounded-xl p-2 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-1.5 px-1">
+          <h2 class="text-[11px] font-bold text-slate-700">Tabel Harga BBM / Liter</h2>
           <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline">
             Ref: isibens.in (12 Des 2026)
           </a>
         </div>
-        <div id="priceStrip" class="grid grid-cols-4 gap-1.5"></div>
+        <div class="overflow-x-auto no-scrollbar">
+          <table class="w-full text-[10px] border-collapse">
+            <thead>
+              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                <th class="text-left py-1 px-1.5 font-bold">Grade</th>
+                <th class="text-right py-1 px-1.5 font-bold text-emerald-700">BP</th>
+                <th class="text-right py-1 px-1.5 font-bold text-amber-600">SHELL</th>
+                <th class="text-right py-1 px-1.5 font-bold text-blue-600">VIVO</th>
+                <th class="text-right py-1 px-1.5 font-bold text-red-600">PERTAMINA</th>
+              </tr>
+            </thead>
+            <tbody id="priceTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
       </section>
 
       <!-- Kontrol Lokasi, Radius & Filter -->
@@ -66,6 +79,7 @@
           </button>
         </div>
 
+        <!-- Slider Radius & Status -->
         <div class="flex items-center gap-2.5">
           <input id="radiusSlider" type="range" min="1" max="20" value="10" class="flex-1 accent-red-600 cursor-pointer" />
           <span id="radiusLabel" class="text-xs font-bold text-red-600 w-11 text-right shrink-0">10 km</span>
@@ -75,6 +89,20 @@
           </div>
         </div>
 
+        <!-- Filter Utama: Semua / Bensin / Diesel -->
+        <div class="flex items-center gap-1.5">
+          <span class="text-[10px] font-bold text-slate-500 shrink-0">Jenis:</span>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex-1">
+            <button type="button" id="typeAll" onclick="setFuelType('ALL')" class="flex-1 text-[10px] font-semibold py-1 rounded bg-slate-900 text-white shadow-sm transition">Semua</button>
+            <button type="button" id="typeBensin" onclick="setFuelType('BENSIN')" class="flex-1 text-[10px] font-semibold py-1 rounded text-slate-600 transition">Bensin (RON)</button>
+            <button type="button" id="typeDiesel" onclick="setFuelType('DIESEL')" class="flex-1 text-[10px] font-semibold py-1 rounded text-slate-600 transition">Diesel (CN)</button>
+          </div>
+        </div>
+
+        <!-- Sub-Filter RON / CN (dinamis muncul sesuai pilihan Jenis) -->
+        <div id="subFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar hidden"></div>
+
+        <!-- Filter Brand SPBU -->
         <div id="brandFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </section>
 
@@ -90,12 +118,12 @@
       <!-- Empty State -->
       <div id="emptyState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200 shadow-sm">
         <p class="text-xs font-bold text-slate-700">Tidak ada SPBU ditemukan</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Ubah filter brand/status atau perbesar radius hingga 20 km.</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Ubah filter jenis/grade/brand atau perbesar radius hingga 20 km.</p>
       </div>
 
       <!-- Catatan Kaki -->
       <p class="text-[10px] text-center text-slate-400 pt-2 px-2 leading-relaxed">
-        Referensi harga RON 92 dari isibens.in (12 Des 2026). Data titik SPBU mencakup Jabodetabek & Bandung dengan status stok estimasi/simulasi.
+        Referensi harga dari isibens.in (Jabodetabek, 12 Des 2026). Data titik SPBU mencakup Jabodetabek & Bandung dengan status stok estimasi/simulasi.
       </p>
     </main>
   </div>
@@ -103,93 +131,131 @@
   <script>
     var BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
 
+    // Daftar Grade BBM (Bensin RON & Diesel CN)
+    var FUEL_GRADES = [
+      { key: "RON90", type: "BENSIN", label: "RON 90" },
+      { key: "RON92", type: "BENSIN", label: "RON 92" },
+      { key: "RON95", type: "BENSIN", label: "RON 95" },
+      { key: "RON98", type: "BENSIN", label: "RON 98" },
+      { key: "CN48",  type: "DIESEL", label: "CN 48" },
+      { key: "CN51",  type: "DIESEL", label: "CN 51" },
+      { key: "CN53",  type: "DIESEL", label: "CN 53" }
+    ];
+
+    // Data Harga Resmi per Brand dari isibens.in (12 Des 2026)
+    var FUEL_PRICES = {
+      BP: {
+        RON90: null,
+        RON92: { name: "BP 92", price: 16130 },
+        RON95: { name: "BP Ultimate", price: 19330 },
+        RON98: null,
+        CN48:  null,
+        CN51:  { name: "BP Ult. Diesel", price: 25420 },
+        CN53:  null
+      },
+      SHELL: {
+        RON90: null,
+        RON92: { name: "Super", price: 0 }, // Rp 0 / Kosong per 12 Des 2026
+        RON95: { name: "V-Power", price: 19330 },
+        RON98: { name: "V-Power Nitro+", price: 19600 },
+        CN48:  null,
+        CN51:  { name: "V-Power Diesel", price: 25420 },
+        CN53:  null
+      },
+      VIVO: {
+        RON90: null,
+        RON92: { name: "Revvo 92", price: 16130 },
+        RON95: { name: "Revvo 95", price: 19330 },
+        RON98: null,
+        CN48:  null,
+        CN51:  { name: "Primus Plus", price: 25420 },
+        CN53:  null
+      },
+      PERTAMINA: {
+        RON90: { name: "Pertalite", price: 10000 },
+        RON92: { name: "Pertamax", price: 15950 },
+        RON95: { name: "Pertamax Green", price: 19150 },
+        RON98: { name: "Pertamax Turbo", price: 19600 },
+        CN48:  { name: "BioSolar", price: 6800 },
+        CN51:  { name: "DexLite", price: 23700 },
+        CN53:  { name: "Dex", price: 25200 }
+      }
+    };
+
     var BRAND_CONFIG = {
       BP: {
         name: "BP",
-        product: "BP 92",
-        priceLabel: "16.130",
-        statusDefault: "Tersedia",
-        available: true,
         headerBg: "bg-emerald-700",
-        border: "border-emerald-200",
         svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="11" fill="#007A33"/><path d="M12 3l1.8 4.8L19 6.5l-2.6 4.4L21 12l-4.6 1.1L19 17.5l-5.2-1.3L12 21l-1.8-4.8L5 17.5l2.6-4.4L3 12l4.6-1.1L5 6.5l5.2 1.3z" fill="#FFDE00"/><circle cx="12" cy="12" r="3.5" fill="#78BE20"/></svg>'
       },
       SHELL: {
         name: "SHELL",
-        product: "Super",
-        priceLabel: "Rp 0",
-        statusDefault: "Kosong",
-        available: false,
         headerBg: "bg-amber-500",
-        border: "border-amber-200",
         svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3C6.8 3 3 7 3 11.8c0 3.2 1.8 5.6 4.2 6.8L8.5 21h7l1.3-2.4c2.4-1.2 4.2-3.6 4.2-6.8C21 7 17.2 3 12 3z" fill="#FBCE07" stroke="#DD1D21" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4.5v13M8.5 5.5l2.5 12M15.5 5.5L13 17.5" stroke="#DD1D21" stroke-width="1.1" stroke-linecap="round"/></svg>'
       },
       VIVO: {
         name: "VIVO",
-        product: "Revvo 92",
-        priceLabel: "16.130",
-        statusDefault: "Tersedia",
-        available: true,
         headerBg: "bg-blue-600",
-        border: "border-blue-200",
         svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0066CC"/><path d="M6.5 7.5L12 17.5l5.5-10h-3L12 12.6 9.5 7.5z" fill="#FFFFFF"/></svg>'
       },
       PERTAMINA: {
         name: "PERTAMINA",
-        product: "Pertamax",
-        priceLabel: "15.950",
-        statusDefault: "Tersedia",
-        available: true,
         headerBg: "bg-red-600",
-        border: "border-red-200",
         svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M6 12.5h5.5l2.5 5.5H8.5z" fill="#006CB7"/><path d="M9.5 6.5h6l2.5 5.5h-6z" fill="#E31E24"/><path d="M13.5 14h5l-2 4h-5z" fill="#78BE20"/></svg>'
       }
     };
 
     var LOCAL_STATIONS = [
       // Jakarta Pusat
-      { id: 101, name: "BP K.H. Mas Mansyur", brand: "BP", address: "Jl. K.H. Mas Mansyur, Tanah Abang, Jakarta Pusat", lat: -6.2045, lon: 106.8142, available: true },
-      { id: 202, name: "Shell Thamrin", brand: "SHELL", address: "Jl. M.H. Thamrin, Jakarta Pusat", lat: -6.1924, lon: 106.8229, available: false },
-      { id: 302, name: "Vivo Cideng", brand: "VIVO", address: "Jl. Cideng Timur, Jakarta Pusat", lat: -6.1741, lon: 106.8104, available: true },
-      { id: 401, name: "Pertamina 31.102.02 Benhil", brand: "PERTAMINA", address: "Jl. Bendungan Hilir, Tanah Abang, Jakarta Pusat", lat: -6.2121, lon: 106.8115, available: true },
-      { id: 410, name: "Pertamina 31.103.03 Cikini", brand: "PERTAMINA", address: "Jl. Cikini Raya, Menteng, Jakarta Pusat", lat: -6.1905, lon: 106.8398, available: true },
+      { id: 101, name: "BP K.H. Mas Mansyur", brand: "BP", address: "Jl. K.H. Mas Mansyur, Tanah Abang, Jakarta Pusat", lat: -6.2045, lon: 106.8142 },
+      { id: 202, name: "Shell Thamrin", brand: "SHELL", address: "Jl. M.H. Thamrin, Jakarta Pusat", lat: -6.1924, lon: 106.8229 },
+      { id: 302, name: "Vivo Cideng", brand: "VIVO", address: "Jl. Cideng Timur, Jakarta Pusat", lat: -6.1741, lon: 106.8104 },
+      { id: 401, name: "Pertamina 31.102.02 Benhil", brand: "PERTAMINA", address: "Jl. Bendungan Hilir, Tanah Abang, Jakarta Pusat", lat: -6.2121, lon: 106.8115 },
+      { id: 410, name: "Pertamina 31.103.03 Cikini", brand: "PERTAMINA", address: "Jl. Cikini Raya, Menteng, Jakarta Pusat", lat: -6.1905, lon: 106.8398 },
 
       // Jakarta Selatan
-      { id: 102, name: "BP Tebet", brand: "BP", address: "Jl. Letjen M.T. Haryono, Tebet, Jakarta Selatan", lat: -6.2421, lon: 106.8492, available: true },
-      { id: 104, name: "BP Antasari", brand: "BP", address: "Jl. Pangeran Antasari, Cilandak, Jakarta Selatan", lat: -6.2785, lon: 106.8091, available: true },
-      { id: 201, name: "Shell Gatot Subroto", brand: "SHELL", address: "Jl. Jend. Gatot Subroto, Jakarta Selatan", lat: -6.2361, lon: 106.8261, available: false },
-      { id: 301, name: "Vivo Pejaten", brand: "VIVO", address: "Jl. Warung Jati Barat, Pasar Minggu, Jakarta Selatan", lat: -6.2764, lon: 106.8299, available: true },
-      { id: 304, name: "Vivo Pasar Minggu", brand: "VIVO", address: "Jl. Raya Pasar Minggu No. 99, Jakarta Selatan", lat: -6.2865, lon: 106.8441, available: true },
-      { id: 402, name: "Pertamina 31.127.02 Tendean", brand: "PERTAMINA", address: "Jl. Kapten Tendean, Mampang, Jakarta Selatan", lat: -6.2405, lon: 106.8256, available: true },
-      { id: 403, name: "Pertamina 31.122.04 Fatmawati", brand: "PERTAMINA", address: "Jl. RS Fatmawati No. 12, Cilandak, Jakarta Selatan", lat: -6.2882, lon: 106.7965, available: false },
+      { id: 102, name: "BP Tebet", brand: "BP", address: "Jl. Letjen M.T. Haryono, Tebet, Jakarta Selatan", lat: -6.2421, lon: 106.8492 },
+      { id: 104, name: "BP Antasari", brand: "BP", address: "Jl. Pangeran Antasari, Cilandak, Jakarta Selatan", lat: -6.2785, lon: 106.8091 },
+      { id: 201, name: "Shell Gatot Subroto", brand: "SHELL", address: "Jl. Jend. Gatot Subroto, Jakarta Selatan", lat: -6.2361, lon: 106.8261 },
+      { id: 301, name: "Vivo Pejaten", brand: "VIVO", address: "Jl. Warung Jati Barat, Pasar Minggu, Jakarta Selatan", lat: -6.2764, lon: 106.8299 },
+      { id: 304, name: "Vivo Pasar Minggu", brand: "VIVO", address: "Jl. Raya Pasar Minggu No. 99, Jakarta Selatan", lat: -6.2865, lon: 106.8441 },
+      { id: 402, name: "Pertamina 31.127.02 Tendean", brand: "PERTAMINA", address: "Jl. Kapten Tendean, Mampang, Jakarta Selatan", lat: -6.2405, lon: 106.8256 },
+      { id: 403, name: "Pertamina 31.122.04 Fatmawati", brand: "PERTAMINA", address: "Jl. RS Fatmawati No. 12, Cilandak, Jakarta Selatan", lat: -6.2882, lon: 106.7965 },
 
       // Depok
-      { id: 103, name: "BP Margonda Depok", brand: "BP", address: "Jl. Margonda Raya, Depok", lat: -6.3755, lon: 106.8322, available: true },
-      { id: 203, name: "Shell Margonda Depok", brand: "SHELL", address: "Jl. Margonda Raya No. 320, Depok", lat: -6.3712, lon: 106.8335, available: false },
-      { id: 303, name: "Vivo Margonda Depok", brand: "VIVO", address: "Jl. Margonda Raya No. 310, Depok", lat: -6.3692, lon: 106.8342, available: true },
-      { id: 411, name: "Pertamina 34.164.01 Margonda", brand: "PERTAMINA", address: "Jl. Margonda Raya, Beji, Depok", lat: -6.3652, lon: 106.8339, available: true },
-      { id: 412, name: "Pertamina 34.164.09 Juanda", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Sukmajaya, Depok", lat: -6.3821, lon: 106.8485, available: true },
+      { id: 103, name: "BP Margonda Depok", brand: "BP", address: "Jl. Margonda Raya, Depok", lat: -6.3755, lon: 106.8322 },
+      { id: 203, name: "Shell Margonda Depok", brand: "SHELL", address: "Jl. Margonda Raya No. 320, Depok", lat: -6.3712, lon: 106.8335 },
+      { id: 303, name: "Vivo Margonda Depok", brand: "VIVO", address: "Jl. Margonda Raya No. 310, Depok", lat: -6.3692, lon: 106.8342 },
+      { id: 411, name: "Pertamina 34.164.01 Margonda", brand: "PERTAMINA", address: "Jl. Margonda Raya, Beji, Depok", lat: -6.3652, lon: 106.8339 },
+      { id: 412, name: "Pertamina 34.164.09 Juanda", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Sukmajaya, Depok", lat: -6.3821, lon: 106.8485 },
 
       // Bekasi
-      { id: 105, name: "BP Kalimalang Bekasi", brand: "BP", address: "Jl. KH. Noer Ali (Kalimalang), Bekasi", lat: -6.2485, lon: 106.9891, available: true },
-      { id: 204, name: "Shell Ahmad Yani Bekasi", brand: "SHELL", address: "Jl. Jend. Ahmad Yani, Bekasi Selatan", lat: -6.2442, lon: 106.9924, available: false },
-      { id: 305, name: "Vivo Bekasi Barat", brand: "VIVO", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2351, lon: 106.9765, available: true },
-      { id: 404, name: "Pertamina 34.171.06 Bekasi Barat", brand: "PERTAMINA", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2369, lon: 106.9792, available: true },
-      { id: 413, name: "Pertamina 34.171.29 Jatibening", brand: "PERTAMINA", address: "Jl. Raya Kalimalang, Pondok Gede, Bekasi", lat: -6.2562, lon: 106.9521, available: true },
+      { id: 105, name: "BP Kalimalang Bekasi", brand: "BP", address: "Jl. KH. Noer Ali (Kalimalang), Bekasi", lat: -6.2485, lon: 106.9891 },
+      { id: 204, name: "Shell Ahmad Yani Bekasi", brand: "SHELL", address: "Jl. Jend. Ahmad Yani, Bekasi Selatan", lat: -6.2442, lon: 106.9924 },
+      { id: 305, name: "Vivo Bekasi Barat", brand: "VIVO", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2351, lon: 106.9765 },
+      { id: 404, name: "Pertamina 34.171.06 Bekasi Barat", brand: "PERTAMINA", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2369, lon: 106.9792 },
+      { id: 413, name: "Pertamina 34.171.29 Jatibening", brand: "PERTAMINA", address: "Jl. Raya Kalimalang, Pondok Gede, Bekasi", lat: -6.2562, lon: 106.9521 },
 
       // Bandung
-      { id: 106, name: "BP Dago Bandung", brand: "BP", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8891, lon: 107.6128, available: true },
-      { id: 205, name: "Shell Pelajar Pejuang", brand: "SHELL", address: "Jl. Pelajar Pejuang 45, Lengkong, Bandung", lat: -6.9295, lon: 107.6214, available: false },
-      { id: 405, name: "Pertamina 34.401.16 Dago", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8856, lon: 107.6134, available: true },
-      { id: 414, name: "Pertamina 31.401.01 RE Martadinata", brand: "PERTAMINA", address: "Jl. L. L. R.E. Martadinata, Bandung Wetan", lat: -6.9062, lon: 107.6189, available: true },
-      { id: 415, name: "Pertamina 34.401.12 Pasteur", brand: "PERTAMINA", address: "Jl. Dr. Djunjunan, Sukajadi, Bandung", lat: -6.8935, lon: 107.5882, available: true }
+      { id: 106, name: "BP Dago Bandung", brand: "BP", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8891, lon: 107.6128 },
+      { id: 205, name: "Shell Pelajar Pejuang", brand: "SHELL", address: "Jl. Pelajar Pejuang 45, Lengkong, Bandung", lat: -6.9295, lon: 107.6214 },
+      { id: 405, name: "Pertamina 34.401.16 Dago", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8856, lon: 107.6134 },
+      { id: 414, name: "Pertamina 31.401.01 RE Martadinata", brand: "PERTAMINA", address: "Jl. L. L. R.E. Martadinata, Bandung Wetan", lat: -6.9062, lon: 107.6189 },
+      { id: 415, name: "Pertamina 34.401.12 Pasteur", brand: "PERTAMINA", address: "Jl. Dr. Djunjunan, Sukajadi, Bandung", lat: -6.8935, lon: 107.5882 }
     ];
 
     var FALLBACK = { lat: -6.2415, lon: 106.8423, label: "Pancoran, Jakarta Selatan (Fallback)" };
     var currentRadius = 10;
-    var statusFilter = "all";
-    var brandFilter = "ALL";
+    var statusFilter = "all"; // 'all' | 'available'
+    var brandFilter = "ALL";  // 'ALL' | 'BP' | 'SHELL' | 'VIVO' | 'PERTAMINA'
+    var fuelType = "ALL";     // 'ALL' | 'BENSIN' | 'DIESEL'
+    var fuelGrade = "ALL";    // 'ALL' | 'RON90' | 'RON92' | ... | 'CN53'
     var allStations = [];
+
+    function formatRp(num) {
+      if (num === 0) return "Kosong";
+      return "Rp " + num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
 
     function haversine(lat1, lon1, lat2, lon2) {
       var R = 6371;
@@ -201,30 +267,84 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function renderPriceStrip() {
+    function isFuelAvailable(stationId, gradeInfo) {
+      if (!gradeInfo) return false;
+      if (gradeInfo.price === 0) return false;
+      return ((stationId + gradeInfo.price) % 7) !== 0;
+    }
+
+    function renderPriceTable() {
       var html = "";
-      for (var i = 0; i < BRAND_ORDER.length; i++) {
-        var k = BRAND_ORDER[i];
-        var b = BRAND_CONFIG[k];
-        var color = b.available ? "text-emerald-600" : "text-rose-600";
-        html += '<button type="button" onclick="setBrandFilter(\'' + k + '\')" class="p-1.5 rounded-lg border ' + b.border + ' bg-slate-50 text-center active:scale-95 transition">' +
-          '<div class="flex items-center justify-center gap-1 mb-0.5">' +
-            '<span class="w-3.5 h-3.5 shrink-0">' + b.svg + '</span>' +
-            '<span class="text-[10px] font-bold truncate">' + b.name + '</span>' +
-          '</div>' +
-          '<div class="text-[9px] text-slate-500 truncate">' + b.product + '</div>' +
-          '<div class="text-[11px] font-extrabold mt-0.5">' + b.priceLabel + '</div>' +
-          '<div class="text-[9px] font-semibold ' + color + '">' + b.statusDefault + '</div>' +
-        '</button>';
+      for (var i = 0; i < FUEL_GRADES.length; i++) {
+        var g = FUEL_GRADES[i];
+        var rowBg = g.type === "DIESEL" ? "bg-slate-50/80" : "bg-white";
+        html += '<tr class="' + rowBg + '">';
+        html += '<td class="py-1 px-1.5 font-bold text-slate-700 whitespace-nowrap">' + g.label + '</td>';
+
+        for (var j = 0; j < BRAND_ORDER.length; j++) {
+          var bKey = BRAND_ORDER[j];
+          var info = FUEL_PRICES[bKey][g.key];
+          if (!info) {
+            html += '<td class="py-1 px-1.5 text-right text-slate-300">-</td>';
+          } else if (info.price === 0) {
+            html += '<td class="py-1 px-1.5 text-right text-rose-600 font-semibold">0</td>';
+          } else {
+            html += '<td class="py-1 px-1.5 text-right font-semibold text-slate-800 whitespace-nowrap">' + info.price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".") + '</td>';
+          }
+        }
+        html += '</tr>';
       }
-      document.getElementById("priceStrip").innerHTML = html;
+      document.getElementById("priceTableBody").innerHTML = html;
+    }
+
+    function setFuelType(type) {
+      fuelType = type;
+      fuelGrade = "ALL";
+
+      var baseCls = "flex-1 text-[10px] font-semibold py-1 rounded transition ";
+      document.getElementById("typeAll").className = baseCls + (type === "ALL" ? "bg-slate-900 text-white shadow-sm" : "text-slate-600");
+      document.getElementById("typeBensin").className = baseCls + (type === "BENSIN" ? "bg-red-600 text-white shadow-sm" : "text-slate-600");
+      document.getElementById("typeDiesel").className = baseCls + (type === "DIESEL" ? "bg-amber-600 text-white shadow-sm" : "text-slate-600");
+
+      renderSubFilters();
+      renderStations();
+    }
+
+    function renderSubFilters() {
+      var row = document.getElementById("subFilterRow");
+      if (fuelType === "ALL") {
+        row.classList.add("hidden");
+        row.innerHTML = "";
+        return;
+      }
+
+      row.classList.remove("hidden");
+      var grades = FUEL_GRADES.filter(function (g) { return g.type === fuelType; });
+      var allLabel = fuelType === "BENSIN" ? "Semua RON" : "Semua CN";
+      var allCls = fuelGrade === "ALL" ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200";
+      var html = '<button type="button" onclick="setFuelGrade(\'ALL\')" class="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full border ' + allCls + '">' + allLabel + '</button>';
+
+      for (var i = 0; i < grades.length; i++) {
+        var g = grades[i];
+        var cls = fuelGrade === g.key
+          ? (fuelType === "BENSIN" ? "bg-red-600 text-white border-red-600" : "bg-amber-600 text-white border-amber-600")
+          : "bg-white text-slate-700 border-slate-200";
+        html += '<button type="button" onclick="setFuelGrade(\'' + g.key + '\')" class="shrink-0 text-[10px] font-semibold px-2.5 py-1 rounded-full border ' + cls + '">' + g.label + '</button>';
+      }
+      row.innerHTML = html;
+    }
+
+    function setFuelGrade(gradeKey) {
+      fuelGrade = gradeKey;
+      renderSubFilters();
+      renderStations();
     }
 
     function renderBrandFilters() {
       var allCls = brandFilter === "ALL"
         ? "bg-slate-900 text-white border-slate-900"
         : "bg-white text-slate-600 border-slate-200";
-      var html = '<button type="button" onclick="setBrandFilter(\'ALL\')" class="shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full border ' + allCls + '">Semua</button>';
+      var html = '<button type="button" onclick="setBrandFilter(\'ALL\')" class="shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full border ' + allCls + '">Semua Brand</button>';
 
       for (var i = 0; i < BRAND_ORDER.length; i++) {
         var k = BRAND_ORDER[i];
@@ -257,6 +377,14 @@
       renderStations();
     }
 
+    function getActiveGrades() {
+      return FUEL_GRADES.filter(function (g) {
+        if (fuelType !== "ALL" && g.type !== fuelType) return false;
+        if (fuelGrade !== "ALL" && g.key !== fuelGrade) return false;
+        return true;
+      });
+    }
+
     function loadStations(lat, lon) {
       allStations = LOCAL_STATIONS.map(function (s) {
         return {
@@ -266,7 +394,6 @@
           address: s.address,
           lat: s.lat,
           lon: s.lon,
-          available: s.available,
           distance: haversine(lat, lon, s.lat, s.lon)
         };
       }).sort(function (a, b) {
@@ -281,18 +408,39 @@
     }
 
     function renderStations() {
-      var filtered = allStations.filter(function (s) {
-        if (s.distance > currentRadius) return false;
-        if (brandFilter !== "ALL" && s.brand !== brandFilter) return false;
-        if (statusFilter === "available" && !s.available) return false;
-        return true;
-      });
+      var activeGrades = getActiveGrades();
+      var matchedStations = [];
 
-      document.getElementById("summaryText").textContent = filtered.length + " SPBU dalam radius " + currentRadius + " km";
+      for (var i = 0; i < allStations.length; i++) {
+        var s = allStations[i];
+        if (s.distance > currentRadius) continue;
+        if (brandFilter !== "ALL" && s.brand !== brandFilter) continue;
+
+        var fuels = [];
+        for (var g = 0; g < activeGrades.length; g++) {
+          var gradeObj = activeGrades[g];
+          var info = FUEL_PRICES[s.brand][gradeObj.key];
+          if (!info) continue;
+          var avail = isFuelAvailable(s.id, info);
+          if (statusFilter === "available" && !avail) continue;
+          fuels.push({
+            label: gradeObj.label,
+            name: info.name,
+            price: info.price,
+            available: avail
+          });
+        }
+
+        if (fuels.length > 0) {
+          matchedStations.push({ station: s, fuels: fuels });
+        }
+      }
+
+      document.getElementById("summaryText").textContent = matchedStations.length + " SPBU dalam radius " + currentRadius + " km";
       var listEl = document.getElementById("spbuList");
       var emptyEl = document.getElementById("emptyState");
 
-      if (filtered.length === 0) {
+      if (matchedStations.length === 0) {
         listEl.innerHTML = "";
         emptyEl.classList.remove("hidden");
         return;
@@ -300,40 +448,48 @@
       emptyEl.classList.add("hidden");
 
       var html = "";
-      for (var i = 0; i < BRAND_ORDER.length; i++) {
-        var k = BRAND_ORDER[i];
-        var items = filtered.filter(function (s) { return s.brand === k; });
+      for (var bIdx = 0; bIdx < BRAND_ORDER.length; bIdx++) {
+        var bKey = BRAND_ORDER[bIdx];
+        var items = matchedStations.filter(function (m) { return m.station.brand === bKey; });
         if (items.length === 0) continue;
 
-        var b = BRAND_CONFIG[k];
+        var b = BRAND_CONFIG[bKey];
         html += '<div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">' +
           '<div class="' + b.headerBg + ' text-white px-3 py-2 flex items-center justify-between">' +
             '<div class="flex items-center gap-2 min-w-0">' +
               '<span class="w-5 h-5 bg-white rounded-md p-[2px] shrink-0">' + b.svg + '</span>' +
-              '<span class="text-xs font-bold truncate">' + b.name + ' • ' + b.product + '</span>' +
+              '<span class="text-xs font-bold truncate">' + b.name + '</span>' +
             '</div>' +
             '<span class="text-[10px] font-bold bg-white/25 px-2 py-0.5 rounded-full shrink-0">' + items.length + '</span>' +
           '</div>' +
           '<div class="divide-y divide-slate-100">';
 
         for (var j = 0; j < items.length; j++) {
-          var s = items[j];
-          var badgeCls = s.available
-            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-            : "bg-rose-50 text-rose-700 border-rose-200";
-          var statusTxt = s.available ? "Tersedia" : "Kosong";
+          var s = items[j].station;
+          var fuels = items[j].fuels;
           var distTxt = s.distance.toFixed(1).replace(".", ",") + " km";
           var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + s.lat + "," + s.lon;
+
+          var fuelBadges = "";
+          for (var f = 0; f < fuels.length; f++) {
+            var fl = fuels[f];
+            var badgeCls = fl.available
+              ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+              : "bg-rose-50 text-rose-700 border-rose-200";
+            var priceStr = fl.price === 0 ? "Kosong" : formatRp(fl.price);
+            fuelBadges += '<span class="inline-flex items-center gap-1 text-[9.5px] font-semibold px-1.5 py-0.5 rounded border ' + badgeCls + '">' +
+              '<span>' + fl.label + ':</span>' +
+              '<span class="font-bold">' + priceStr + '</span>' +
+            '</span>';
+          }
 
           html += '<a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 hover:bg-slate-50 active:bg-slate-100">' +
             '<div class="flex items-center justify-between gap-2">' +
               '<span class="text-xs font-bold text-slate-800 truncate">' + s.name + '</span>' +
-              '<div class="flex items-center gap-1.5 shrink-0">' +
-                '<span class="text-[11px] font-bold text-slate-700">' + distTxt + '</span>' +
-                '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + badgeCls + '">' + statusTxt + '</span>' +
-              '</div>' +
+              '<span class="text-[11px] font-bold text-slate-700 shrink-0">' + distTxt + '</span>' +
             '</div>' +
-            '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + s.address + '</p>' +
+            '<p class="text-[10.5px] text-slate-500 truncate mt-0.5">' + s.address + '</p>' +
+            '<div class="flex flex-wrap gap-1 mt-1.5">' + fuelBadges + '</div>' +
           '</a>';
         }
 
@@ -380,7 +536,7 @@
       month: "long",
       year: "numeric"
     });
-    renderPriceStrip();
+    renderPriceTable();
     renderBrandFilters();
     getLocation(false);
   </script>
