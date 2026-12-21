@@ -6,91 +6,383 @@
   <title>Check Ketersediaan BBM Oktan 92</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f3f4f6; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+    }
     .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    .safe-bottom { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="text-slate-800 antialiased">
+
   <div class="max-w-md mx-auto min-h-screen bg-slate-100 shadow-lg flex flex-col">
+
     <!-- Header -->
-    <header class="bg-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
+    <header class="bg-gradient-to-r from-red-700 via-red-600 to-red-700 text-white px-4 pb-3 safe-top sticky top-0 z-30 shadow-md">
       <div class="flex items-center justify-between gap-2">
-        <h1 class="text-base font-bold truncate">⛽ Check Ketersediaan BBM Oktan 92</h1>
-        <button onclick="getLocation(true)" class="shrink-0 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/25">↻ Refresh</button>
+        <h1 class="text-base font-bold leading-tight truncate">⛽ Check Ketersediaan BBM Oktan 92</h1>
+        <button
+          type="button"
+          onclick="getLocation(true)"
+          class="shrink-0 bg-white/20 hover:bg-white/30 active:scale-95 transition text-white text-xs font-semibold px-3 py-1.5 rounded-full border border-white/25"
+        >
+          ↻ Refresh
+        </button>
       </div>
-      <div class="flex items-end justify-between mt-1">
-        <p id="currentDate" class="text-[11px] text-red-100"></p>
+      <div class="flex items-end justify-between mt-1.5">
+        <p id="currentDate" class="text-[11px] text-red-100 font-medium">-</p>
         <span class="text-[11px] italic font-semibold text-red-100">by dezig</span>
       </div>
     </header>
 
-    <main class="flex-1 p-3 space-y-2.5">
-      <!-- Harga -->
+    <!-- Main Content -->
+    <main class="flex-1 p-3 space-y-2.5 safe-bottom">
+
+      <!-- Harga Terbaru (isibens.in) -->
       <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200">
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-bold text-slate-700">Harga RON 92/L</h2>
-          <a href="https://isibens.in/" target="_blank" class="text-[10px] text-slate-500 underline">Ref: isibens.in (12 Des 2026)</a>
+          <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline">
+            Ref: isibens.in (12 Des 2026)
+          </a>
         </div>
         <div id="priceStrip" class="grid grid-cols-4 gap-1.5"></div>
       </section>
 
-      <!-- Kontrol Lokasi & Filter -->
+      <!-- Kontrol Lokasi, Radius & Filter -->
       <section class="bg-white rounded-xl p-2.5 shadow-sm border border-slate-200 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <span id="locationText" class="text-[11px] font-medium text-slate-700 truncate">📍 Mendeteksi lokasi GPS...</span>
-          <button onclick="getLocation(true)" class="shrink-0 text-[10px] font-semibold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full">GPS</button>
+          <button
+            type="button"
+            onclick="getLocation(true)"
+            class="shrink-0 text-[10px] font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-full active:scale-95 transition"
+          >
+            GPS
+          </button>
         </div>
 
         <div class="flex items-center gap-2.5">
-          <input id="radiusSlider" type="range" min="1" max="20" value="10" class="flex-1 accent-red-600" />
-          <span id="radiusLabel" class="text-xs font-bold text-red-600 w-11 text-right">10 km</span>
-          <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
-            <button id="statusAll" onclick="setStatusFilter('all')" class="text-[10px] font-semibold px-2 py-1 rounded bg-white shadow-sm">Semua</button>
-            <button id="statusAvail" onclick="setStatusFilter('available')" class="text-[10px] font-semibold px-2 py-1 rounded text-slate-500">Tersedia</button>
+          <input id="radiusSlider" type="range" min="1" max="20" value="10" class="flex-1 accent-red-600 cursor-pointer" />
+          <span id="radiusLabel" class="text-xs font-bold text-red-600 w-11 text-right shrink-0">10 km</span>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200 shrink-0">
+            <button type="button" id="statusAll" onclick="setStatusFilter('all')" class="text-[10px] font-semibold px-2 py-1 rounded bg-white text-slate-800 shadow-sm">Semua</button>
+            <button type="button" id="statusAvail" onclick="setStatusFilter('available')" class="text-[10px] font-semibold px-2 py-1 rounded text-slate-500">Tersedia</button>
           </div>
         </div>
 
-        <div id="brandFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+        <div id="brandFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
       </section>
 
+      <!-- Info Jumlah & Waktu Cek -->
       <div class="flex items-center justify-between px-1">
         <p id="summaryText" class="text-[11px] font-semibold text-slate-600">Memuat data...</p>
         <p id="lastChecked" class="text-[10px] text-slate-400"></p>
       </div>
 
+      <!-- Daftar SPBU -->
       <div id="spbuList" class="space-y-2.5"></div>
 
-      <div id="emptyState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200">
+      <!-- Empty State -->
+      <div id="emptyState" class="hidden bg-white rounded-xl p-6 text-center border border-slate-200 shadow-sm">
         <p class="text-xs font-bold text-slate-700">Tidak ada SPBU ditemukan</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Ubah filter brand/status atau perbesar radius.</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Ubah filter brand/status atau perbesar radius hingga 20 km.</p>
       </div>
+
+      <!-- Catatan Kaki -->
+      <p class="text-[10px] text-center text-slate-400 pt-2 px-2 leading-relaxed">
+        Referensi harga RON 92 dari isibens.in (12 Des 2026). Data titik SPBU mencakup Jabodetabek & Bandung dengan status stok estimasi/simulasi.
+      </p>
     </main>
   </div>
 
   <script>
-    const BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
-    const BRAND_CONFIG = {
-      BP: { name: "BP", product: "BP 92", priceLabel: "16.130", statusDefault: "Tersedia", available: true, headerBg: "bg-emerald-700", border: "border-emerald-200" },
-      SHELL: { name: "SHELL", product: "Super", priceLabel: "Rp 0", statusDefault: "Kosong", available: false, headerBg: "bg-amber-500", border: "border-amber-200" },
-      VIVO: { name: "VIVO", product: "Revvo 92", priceLabel: "16.130", statusDefault: "Tersedia", available: true, headerBg: "bg-blue-600", border: "border-blue-200" },
-      PERTAMINA: { name: "PERTAMINA", product: "Pertamax", priceLabel: "15.950", statusDefault: "Tersedia", available: true, headerBg: "bg-red-600", border: "border-red-200" }
+    var BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
+
+    var BRAND_CONFIG = {
+      BP: {
+        name: "BP",
+        product: "BP 92",
+        priceLabel: "16.130",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-emerald-700",
+        border: "border-emerald-200",
+        svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><circle cx="12" cy="12" r="11" fill="#007A33"/><path d="M12 3l1.8 4.8L19 6.5l-2.6 4.4L21 12l-4.6 1.1L19 17.5l-5.2-1.3L12 21l-1.8-4.8L5 17.5l2.6-4.4L3 12l4.6-1.1L5 6.5l5.2 1.3z" fill="#FFDE00"/><circle cx="12" cy="12" r="3.5" fill="#78BE20"/></svg>'
+      },
+      SHELL: {
+        name: "SHELL",
+        product: "Super",
+        priceLabel: "Rp 0",
+        statusDefault: "Kosong",
+        available: false,
+        headerBg: "bg-amber-500",
+        border: "border-amber-200",
+        svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M12 3C6.8 3 3 7 3 11.8c0 3.2 1.8 5.6 4.2 6.8L8.5 21h7l1.3-2.4c2.4-1.2 4.2-3.6 4.2-6.8C21 7 17.2 3 12 3z" fill="#FBCE07" stroke="#DD1D21" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 4.5v13M8.5 5.5l2.5 12M15.5 5.5L13 17.5" stroke="#DD1D21" stroke-width="1.1" stroke-linecap="round"/></svg>'
+      },
+      VIVO: {
+        name: "VIVO",
+        product: "Revvo 92",
+        priceLabel: "16.130",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-blue-600",
+        border: "border-blue-200",
+        svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><rect x="1" y="1" width="22" height="22" rx="6" fill="#0066CC"/><path d="M6.5 7.5L12 17.5l5.5-10h-3L12 12.6 9.5 7.5z" fill="#FFFFFF"/></svg>'
+      },
+      PERTAMINA: {
+        name: "PERTAMINA",
+        product: "Pertamax",
+        priceLabel: "15.950",
+        statusDefault: "Tersedia",
+        available: true,
+        headerBg: "bg-red-600",
+        border: "border-red-200",
+        svg: '<svg viewBox="0 0 24 24" class="w-full h-full"><path d="M6 12.5h5.5l2.5 5.5H8.5z" fill="#006CB7"/><path d="M9.5 6.5h6l2.5 5.5h-6z" fill="#E31E24"/><path d="M13.5 14h5l-2 4h-5z" fill="#78BE20"/></svg>'
+      }
     };
 
-    const LOCAL_STATIONS = [
+    var LOCAL_STATIONS = [
+      // Jakarta Pusat
       { id: 101, name: "BP K.H. Mas Mansyur", brand: "BP", address: "Jl. K.H. Mas Mansyur, Tanah Abang, Jakarta Pusat", lat: -6.2045, lon: 106.8142, available: true },
       { id: 202, name: "Shell Thamrin", brand: "SHELL", address: "Jl. M.H. Thamrin, Jakarta Pusat", lat: -6.1924, lon: 106.8229, available: false },
       { id: 302, name: "Vivo Cideng", brand: "VIVO", address: "Jl. Cideng Timur, Jakarta Pusat", lat: -6.1741, lon: 106.8104, available: true },
-      { id: 401, name: "Pertamina Benhil", brand: "PERTAMINA", address: "Jl. Bendungan Hilir, Tanah Abang, Jakarta Pusat", lat: -6.2121, lon: 106.8115, available: true },
+      { id: 401, name: "Pertamina 31.102.02 Benhil", brand: "PERTAMINA", address: "Jl. Bendungan Hilir, Tanah Abang, Jakarta Pusat", lat: -6.2121, lon: 106.8115, available: true },
+      { id: 410, name: "Pertamina 31.103.03 Cikini", brand: "PERTAMINA", address: "Jl. Cikini Raya, Menteng, Jakarta Pusat", lat: -6.1905, lon: 106.8398, available: true },
+
+      // Jakarta Selatan
       { id: 102, name: "BP Tebet", brand: "BP", address: "Jl. Letjen M.T. Haryono, Tebet, Jakarta Selatan", lat: -6.2421, lon: 106.8492, available: true },
+      { id: 104, name: "BP Antasari", brand: "BP", address: "Jl. Pangeran Antasari, Cilandak, Jakarta Selatan", lat: -6.2785, lon: 106.8091, available: true },
       { id: 201, name: "Shell Gatot Subroto", brand: "SHELL", address: "Jl. Jend. Gatot Subroto, Jakarta Selatan", lat: -6.2361, lon: 106.8261, available: false },
       { id: 301, name: "Vivo Pejaten", brand: "VIVO", address: "Jl. Warung Jati Barat, Pasar Minggu, Jakarta Selatan", lat: -6.2764, lon: 106.8299, available: true },
-      { id: 402, name: "Pertamina Tendean", brand: "PERTAMINA", address: "Jl. Kapten Tendean, Mampang, Jakarta Selatan", lat: -6.2405, lon: 106.8256, available: true },
+      { id: 304, name: "Vivo Pasar Minggu", brand: "VIVO", address: "Jl. Raya Pasar Minggu No. 99, Jakarta Selatan", lat: -6.2865, lon: 106.8441, available: true },
+      { id: 402, name: "Pertamina 31.127.02 Tendean", brand: "PERTAMINA", address: "Jl. Kapten Tendean, Mampang, Jakarta Selatan", lat: -6.2405, lon: 106.8256, available: true },
+      { id: 403, name: "Pertamina 31.122.04 Fatmawati", brand: "PERTAMINA", address: "Jl. RS Fatmawati No. 12, Cilandak, Jakarta Selatan", lat: -6.2882, lon: 106.7965, available: false },
+
+      // Depok
       { id: 103, name: "BP Margonda Depok", brand: "BP", address: "Jl. Margonda Raya, Depok", lat: -6.3755, lon: 106.8322, available: true },
       { id: 203, name: "Shell Margonda Depok", brand: "SHELL", address: "Jl. Margonda Raya No. 320, Depok", lat: -6.3712, lon: 106.8335, available: false },
       { id: 303, name: "Vivo Margonda Depok", brand: "VIVO", address: "Jl. Margonda Raya No. 310, Depok", lat: -6.3692, lon: 106.8342, available: true },
-      { id: 411, name: "Pertamina Margonda", brand: "PERTAMINA", address: "Jl. Margonda Raya, Beji, Depok", lat: -6.3652, lon: 106.8339, available: true },
-      { id: 105, name: "BP Kalimalang Bekasi", brand: "BP", address: "Jl. KH. Noer Ali, Bekasi", lat: -6.2485, lon: 106.9891, available: true },
+      { id: 411, name: "Pertamina 34.164.01 Margonda", brand: "PERTAMINA", address: "Jl. Margonda Raya, Beji, Depok", lat: -6.3652, lon: 106.8339, available: true },
+      { id: 412, name: "Pertamina 34.164.09 Juanda", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Sukmajaya, Depok", lat: -6.3821, lon: 106.8485, available: true },
+
+      // Bekasi
+      { id: 105, name: "BP Kalimalang Bekasi", brand: "BP", address: "Jl. KH. Noer Ali (Kalimalang), Bekasi", lat: -6.2485, lon: 106.9891, available: true },
       { id: 204, name: "Shell Ahmad Yani Bekasi", brand: "SHELL", address: "Jl. Jend. Ahmad Yani, Bekasi Selatan", lat: -6.2442, lon: 106.9924, available: false },
-      {
+      { id: 305, name: "Vivo Bekasi Barat", brand: "VIVO", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2351, lon: 106.9765, available: true },
+      { id: 404, name: "Pertamina 34.171.06 Bekasi Barat", brand: "PERTAMINA", address: "Jl. Jend. Sudirman, Bekasi Barat", lat: -6.2369, lon: 106.9792, available: true },
+      { id: 413, name: "Pertamina 34.171.29 Jatibening", brand: "PERTAMINA", address: "Jl. Raya Kalimalang, Pondok Gede, Bekasi", lat: -6.2562, lon: 106.9521, available: true },
+
+      // Bandung
+      { id: 106, name: "BP Dago Bandung", brand: "BP", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8891, lon: 107.6128, available: true },
+      { id: 205, name: "Shell Pelajar Pejuang", brand: "SHELL", address: "Jl. Pelajar Pejuang 45, Lengkong, Bandung", lat: -6.9295, lon: 107.6214, available: false },
+      { id: 405, name: "Pertamina 34.401.16 Dago", brand: "PERTAMINA", address: "Jl. Ir. H. Juanda, Coblong, Bandung", lat: -6.8856, lon: 107.6134, available: true },
+      { id: 414, name: "Pertamina 31.401.01 RE Martadinata", brand: "PERTAMINA", address: "Jl. L. L. R.E. Martadinata, Bandung Wetan", lat: -6.9062, lon: 107.6189, available: true },
+      { id: 415, name: "Pertamina 34.401.12 Pasteur", brand: "PERTAMINA", address: "Jl. Dr. Djunjunan, Sukajadi, Bandung", lat: -6.8935, lon: 107.5882, available: true }
+    ];
+
+    var FALLBACK = { lat: -6.2415, lon: 106.8423, label: "Pancoran, Jakarta Selatan (Fallback)" };
+    var currentRadius = 10;
+    var statusFilter = "all";
+    var brandFilter = "ALL";
+    var allStations = [];
+
+    function haversine(lat1, lon1, lat2, lon2) {
+      var R = 6371;
+      var dLat = (lat2 - lat1) * Math.PI / 180;
+      var dLon = (lon2 - lon1) * Math.PI / 180;
+      var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function renderPriceStrip() {
+      var html = "";
+      for (var i = 0; i < BRAND_ORDER.length; i++) {
+        var k = BRAND_ORDER[i];
+        var b = BRAND_CONFIG[k];
+        var color = b.available ? "text-emerald-600" : "text-rose-600";
+        html += '<button type="button" onclick="setBrandFilter(\'' + k + '\')" class="p-1.5 rounded-lg border ' + b.border + ' bg-slate-50 text-center active:scale-95 transition">' +
+          '<div class="flex items-center justify-center gap-1 mb-0.5">' +
+            '<span class="w-3.5 h-3.5 shrink-0">' + b.svg + '</span>' +
+            '<span class="text-[10px] font-bold truncate">' + b.name + '</span>' +
+          '</div>' +
+          '<div class="text-[9px] text-slate-500 truncate">' + b.product + '</div>' +
+          '<div class="text-[11px] font-extrabold mt-0.5">' + b.priceLabel + '</div>' +
+          '<div class="text-[9px] font-semibold ' + color + '">' + b.statusDefault + '</div>' +
+        '</button>';
+      }
+      document.getElementById("priceStrip").innerHTML = html;
+    }
+
+    function renderBrandFilters() {
+      var allCls = brandFilter === "ALL"
+        ? "bg-slate-900 text-white border-slate-900"
+        : "bg-white text-slate-600 border-slate-200";
+      var html = '<button type="button" onclick="setBrandFilter(\'ALL\')" class="shrink-0 text-[11px] font-semibold px-3 py-1 rounded-full border ' + allCls + '">Semua</button>';
+
+      for (var i = 0; i < BRAND_ORDER.length; i++) {
+        var k = BRAND_ORDER[i];
+        var b = BRAND_CONFIG[k];
+        var cls = brandFilter === k
+          ? "bg-red-600 text-white border-red-600"
+          : "bg-white text-slate-700 border-slate-200";
+        html += '<button type="button" onclick="setBrandFilter(\'' + k + '\')" class="shrink-0 flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full border ' + cls + '">' +
+          '<span class="w-3.5 h-3.5 bg-white rounded-full p-[1px] shrink-0">' + b.svg + '</span>' +
+          '<span>' + b.name + '</span>' +
+        '</button>';
+      }
+      document.getElementById("brandFilterRow").innerHTML = html;
+    }
+
+    function setBrandFilter(b) {
+      brandFilter = b;
+      renderBrandFilters();
+      renderStations();
+    }
+
+    function setStatusFilter(s) {
+      statusFilter = s;
+      document.getElementById("statusAll").className = s === "all"
+        ? "text-[10px] font-semibold px-2 py-1 rounded bg-white text-slate-800 shadow-sm"
+        : "text-[10px] font-semibold px-2 py-1 rounded text-slate-500";
+      document.getElementById("statusAvail").className = s === "available"
+        ? "text-[10px] font-semibold px-2 py-1 rounded bg-white text-emerald-700 shadow-sm"
+        : "text-[10px] font-semibold px-2 py-1 rounded text-slate-500";
+      renderStations();
+    }
+
+    function loadStations(lat, lon) {
+      allStations = LOCAL_STATIONS.map(function (s) {
+        return {
+          id: s.id,
+          name: s.name,
+          brand: s.brand,
+          address: s.address,
+          lat: s.lat,
+          lon: s.lon,
+          available: s.available,
+          distance: haversine(lat, lon, s.lat, s.lon)
+        };
+      }).sort(function (a, b) {
+        return a.distance - b.distance;
+      });
+
+      var now = new Date();
+      var hh = String(now.getHours()).padStart(2, "0");
+      var mm = String(now.getMinutes()).padStart(2, "0");
+      document.getElementById("lastChecked").textContent = "Cek " + hh + "." + mm + " WIB";
+      renderStations();
+    }
+
+    function renderStations() {
+      var filtered = allStations.filter(function (s) {
+        if (s.distance > currentRadius) return false;
+        if (brandFilter !== "ALL" && s.brand !== brandFilter) return false;
+        if (statusFilter === "available" && !s.available) return false;
+        return true;
+      });
+
+      document.getElementById("summaryText").textContent = filtered.length + " SPBU dalam radius " + currentRadius + " km";
+      var listEl = document.getElementById("spbuList");
+      var emptyEl = document.getElementById("emptyState");
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+      emptyEl.classList.add("hidden");
+
+      var html = "";
+      for (var i = 0; i < BRAND_ORDER.length; i++) {
+        var k = BRAND_ORDER[i];
+        var items = filtered.filter(function (s) { return s.brand === k; });
+        if (items.length === 0) continue;
+
+        var b = BRAND_CONFIG[k];
+        html += '<div class="bg-white rounded-xl overflow-hidden shadow-sm border border-slate-200">' +
+          '<div class="' + b.headerBg + ' text-white px-3 py-2 flex items-center justify-between">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+              '<span class="w-5 h-5 bg-white rounded-md p-[2px] shrink-0">' + b.svg + '</span>' +
+              '<span class="text-xs font-bold truncate">' + b.name + ' • ' + b.product + '</span>' +
+            '</div>' +
+            '<span class="text-[10px] font-bold bg-white/25 px-2 py-0.5 rounded-full shrink-0">' + items.length + '</span>' +
+          '</div>' +
+          '<div class="divide-y divide-slate-100">';
+
+        for (var j = 0; j < items.length; j++) {
+          var s = items[j];
+          var badgeCls = s.available
+            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+            : "bg-rose-50 text-rose-700 border-rose-200";
+          var statusTxt = s.available ? "Tersedia" : "Kosong";
+          var distTxt = s.distance.toFixed(1).replace(".", ",") + " km";
+          var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + s.lat + "," + s.lon;
+
+          html += '<a href="' + mapsUrl + '" target="_blank" rel="noopener noreferrer" class="block px-3 py-2 hover:bg-slate-50 active:bg-slate-100">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<span class="text-xs font-bold text-slate-800 truncate">' + s.name + '</span>' +
+              '<div class="flex items-center gap-1.5 shrink-0">' +
+                '<span class="text-[11px] font-bold text-slate-700">' + distTxt + '</span>' +
+                '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ' + badgeCls + '">' + statusTxt + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500 truncate mt-0.5">' + s.address + '</p>' +
+          '</a>';
+        }
+
+        html += '</div></div>';
+      }
+
+      listEl.innerHTML = html;
+    }
+
+    function getLocation(force) {
+      var locText = document.getElementById("locationText");
+      locText.textContent = "📍 Mendeteksi lokasi GPS...";
+
+      if (!navigator.geolocation) {
+        locText.textContent = "📍 " + FALLBACK.label;
+        loadStations(FALLBACK.lat, FALLBACK.lon);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function (p) {
+          locText.textContent = "📍 GPS: " + p.coords.latitude.toFixed(4) + ", " + p.coords.longitude.toFixed(4);
+          loadStations(p.coords.latitude, p.coords.longitude);
+        },
+        function () {
+          locText.textContent = "📍 " + FALLBACK.label;
+          loadStations(FALLBACK.lat, FALLBACK.lon);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: force ? 0 : 60000 }
+      );
+    }
+
+    document.getElementById("radiusSlider").addEventListener("input", function (e) {
+      currentRadius = Number(e.target.value);
+      document.getElementById("radiusLabel").textContent = currentRadius + " km";
+      renderStations();
+    });
+
+    // Inisialisasi
+    var today = new Date();
+    document.getElementById("currentDate").textContent = today.toLocaleDateString("id-ID", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+    renderPriceStrip();
+    renderBrandFilters();
+    getLocation(false);
+  </script>
+</body>
+</html>
