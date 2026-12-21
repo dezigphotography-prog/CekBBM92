@@ -42,27 +42,48 @@
     <!-- Main Content -->
     <main class="flex-1 p-3 space-y-2.5 safe-bottom">
 
-      <!-- Tabel Harga Ringkas (isibens.in) -->
-      <section class="bg-white rounded-xl p-2 shadow-sm border border-slate-200">
-        <div class="flex items-center justify-between mb-1.5 px-1">
-          <h2 class="text-[11px] font-bold text-slate-700">Tabel Harga BBM / Liter</h2>
-          <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline">
-            Ref: isibens.in (12 Des 2026)
-          </a>
-        </div>
-        <div class="overflow-x-auto no-scrollbar">
-          <table class="w-full text-[10px] border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
-                <th class="text-left py-1 px-1.5 font-bold">Grade</th>
-                <th class="text-right py-1 px-1.5 font-bold text-emerald-700">BP</th>
-                <th class="text-right py-1 px-1.5 font-bold text-amber-600">SHELL</th>
-                <th class="text-right py-1 px-1.5 font-bold text-blue-600">VIVO</th>
-                <th class="text-right py-1 px-1.5 font-bold text-red-600">PERTAMINA</th>
-              </tr>
-            </thead>
-            <tbody id="priceTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+      <!-- Tabel Harga Ringkas (Default Collapsed + Filter Bensin/Diesel/Semua) -->
+      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <button
+          type="button"
+          onclick="togglePriceTable()"
+          class="w-full px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50 active:bg-slate-100 transition text-left"
+        >
+          <div class="min-w-0">
+            <h2 class="text-[11px] font-bold text-slate-700 truncate">Tabel Harga BBM / Liter</h2>
+            <p class="text-[9.5px] text-slate-400">Ref: isibens.in (12 Des 2026)</p>
+          </div>
+          <span id="priceToggleLabel" class="shrink-0 text-[10px] font-semibold text-red-600 bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
+            Lihat ▾
+          </span>
+        </button>
+
+        <div id="priceTablePanel" class="hidden border-t border-slate-100 p-2 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+              <button type="button" id="ptFilterAll" onclick="setPriceTableFilter('ALL')" class="text-[10px] font-semibold px-2.5 py-0.5 rounded bg-slate-900 text-white shadow-sm transition">Semua</button>
+              <button type="button" id="ptFilterBensin" onclick="setPriceTableFilter('BENSIN')" class="text-[10px] font-semibold px-2.5 py-0.5 rounded text-slate-600 transition">Bensin</button>
+              <button type="button" id="ptFilterDiesel" onclick="setPriceTableFilter('DIESEL')" class="text-[10px] font-semibold px-2.5 py-0.5 rounded text-slate-600 transition">Diesel</button>
+            </div>
+            <a href="https://isibens.in/" target="_blank" rel="noopener noreferrer" class="text-[10px] text-slate-500 hover:text-red-600 underline shrink-0">
+              isibens.in ↗
+            </a>
+          </div>
+
+          <div class="overflow-x-auto no-scrollbar">
+            <table class="w-full text-[10px] border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-600 border-b border-slate-200">
+                  <th class="text-left py-1 px-1.5 font-bold">Grade</th>
+                  <th class="text-right py-1 px-1.5 font-bold text-emerald-700">BP</th>
+                  <th class="text-right py-1 px-1.5 font-bold text-amber-600">SHELL</th>
+                  <th class="text-right py-1 px-1.5 font-bold text-blue-600">VIVO</th>
+                  <th class="text-right py-1 px-1.5 font-bold text-red-600">PERTAMINA</th>
+                </tr>
+              </thead>
+              <tbody id="priceTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
@@ -99,7 +120,7 @@
           </div>
         </div>
 
-        <!-- Sub-Filter RON / CN (dinamis muncul sesuai pilihan Jenis) -->
+        <!-- Sub-Filter RON / CN -->
         <div id="subFilterRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar hidden"></div>
 
         <!-- Filter Brand SPBU -->
@@ -131,7 +152,6 @@
   <script>
     var BRAND_ORDER = ["BP", "SHELL", "VIVO", "PERTAMINA"];
 
-    // Daftar Grade BBM (Bensin RON & Diesel CN)
     var FUEL_GRADES = [
       { key: "RON90", type: "BENSIN", label: "RON 90" },
       { key: "RON92", type: "BENSIN", label: "RON 92" },
@@ -142,7 +162,6 @@
       { key: "CN53",  type: "DIESEL", label: "CN 53" }
     ];
 
-    // Data Harga Resmi per Brand dari isibens.in (12 Des 2026)
     var FUEL_PRICES = {
       BP: {
         RON90: null,
@@ -155,7 +174,7 @@
       },
       SHELL: {
         RON90: null,
-        RON92: { name: "Super", price: 0 }, // Rp 0 / Kosong per 12 Des 2026
+        RON92: { name: "Super", price: 0 },
         RON95: { name: "V-Power", price: 19330 },
         RON98: { name: "V-Power Nitro+", price: 19600 },
         CN48:  null,
@@ -245,11 +264,13 @@
     ];
 
     var FALLBACK = { lat: -6.2415, lon: 106.8423, label: "Pancoran, Jakarta Selatan (Fallback)" };
+    var isPriceTableOpen = false;
+    var priceTableFilter = "ALL"; // 'ALL' | 'BENSIN' | 'DIESEL'
     var currentRadius = 10;
-    var statusFilter = "all"; // 'all' | 'available'
-    var brandFilter = "ALL";  // 'ALL' | 'BP' | 'SHELL' | 'VIVO' | 'PERTAMINA'
-    var fuelType = "ALL";     // 'ALL' | 'BENSIN' | 'DIESEL'
-    var fuelGrade = "ALL";    // 'ALL' | 'RON90' | 'RON92' | ... | 'CN53'
+    var statusFilter = "all";
+    var brandFilter = "ALL";
+    var fuelType = "ALL";
+    var fuelGrade = "ALL";
     var allStations = [];
 
     function formatRp(num) {
@@ -273,10 +294,33 @@
       return ((stationId + gradeInfo.price) % 7) !== 0;
     }
 
+    function togglePriceTable() {
+      isPriceTableOpen = !isPriceTableOpen;
+      var panel = document.getElementById("priceTablePanel");
+      var label = document.getElementById("priceToggleLabel");
+      if (isPriceTableOpen) {
+        panel.classList.remove("hidden");
+        label.textContent = "Tutup ▴";
+      } else {
+        panel.classList.add("hidden");
+        label.textContent = "Lihat ▾";
+      }
+    }
+
+    function setPriceTableFilter(filter) {
+      priceTableFilter = filter;
+      var baseCls = "text-[10px] font-semibold px-2.5 py-0.5 rounded transition ";
+      document.getElementById("ptFilterAll").className = baseCls + (filter === "ALL" ? "bg-slate-900 text-white shadow-sm" : "text-slate-600");
+      document.getElementById("ptFilterBensin").className = baseCls + (filter === "BENSIN" ? "bg-red-600 text-white shadow-sm" : "text-slate-600");
+      document.getElementById("ptFilterDiesel").className = baseCls + (filter === "DIESEL" ? "bg-amber-600 text-white shadow-sm" : "text-slate-600");
+      renderPriceTable();
+    }
+
     function renderPriceTable() {
       var html = "";
       for (var i = 0; i < FUEL_GRADES.length; i++) {
         var g = FUEL_GRADES[i];
+        if (priceTableFilter !== "ALL" && g.type !== priceTableFilter) continue;
         var rowBg = g.type === "DIESEL" ? "bg-slate-50/80" : "bg-white";
         html += '<tr class="' + rowBg + '">';
         html += '<td class="py-1 px-1.5 font-bold text-slate-700 whitespace-nowrap">' + g.label + '</td>';
